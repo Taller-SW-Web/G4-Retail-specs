@@ -38,10 +38,10 @@ Permitir al personal de mostrador buscar y listar órdenes de compra realizadas 
 
 **Responsable de retomar:** Mihael (PO), con G5 y el equipo de F6. Antes de implementar RF-16-DOC:
 
-- [ ] Incluir RF-16-DOC expresamente en la planificación del siguiente hito.
-- [ ] Acordar con G5 el acceso permitido para Retail bajo A10: canales y estados visibles, datos devueltos y límites de consulta.
-- [ ] Registrar la ruta, parámetros, respuestas y autorización acordados en [§5.6 del contrato de API](../generales/api-contracts.md#56-f6--consulta-de-pedidos). Si el acuerdo requiere un permiso nuevo, coordinar su emisión con G7; no solicitar `ADMIN_VENTAS` para el cliente de Retail.
-- [ ] Implementar y probar los criterios de búsqueda por documento de RF-16, junto con los casos de autorización y límites que se acuerden. No usar el listado general restringido mientras no exista ese acuerdo.
+- [x] Incluir RF-16-DOC expresamente en la planificación del siguiente hito.
+- [x] Acordar con G5 el acceso permitido para Retail bajo A10: canales y estados visibles, datos devueltos y límites de consulta (26/11: solo pedidos `RETAIL` y de recojo en tienda).
+- [x] Registrar la ruta, parámetros, respuestas y autorización acordados en [§5.6 del contrato de API](../generales/api-contracts.md#56-f6--consulta-de-pedidos). G7 asignó el scope `ventas:pedidos:buscar-documento`; Retail no usa `ADMIN_VENTAS`.
+- [x] Implementar y probar los criterios de búsqueda por documento de RF-16. Verificado con G5 por su gateway el 09/12 (contrato v0.5.10): DNI y RUC con resultados, detalle permitido y `404` para un pedido de otro canal sin recojo.
 
 ---
 
@@ -60,7 +60,8 @@ Permitir al personal de mostrador buscar y listar órdenes de compra realizadas 
      * Exige `codigoPedido` en la consulta del hito actual; la consulta directa recibe `pedidoId` en la ruta.
      * Consume el detalle de *Ventas y Postventa (G5)* por código, sin llamar al listado general restringido por A10.
      * **Siguiente hito (RF-16-DOC):** retorna las órdenes permitidas por documento, de la más reciente a la más antigua.
-     * Si no existen registros, responde `404 Not Found` (`PEDIDO_NO_ENCONTRADO`).
+     * Si no existen registros, responde `404 Not Found` (`PEDIDO_NO_ENCONTRADO`). G5 también responde `404` a los pedidos que no son visibles para Retail (otros canales sin recojo en tienda).
+     * Si G5 rechaza la consulta por datos inválidos (`400`), responde `400 Bad Request` (`PARAMETRO_INVALIDO`) con el campo consultado, sin confundirlo con un pedido inexistente (contrato v0.5.10).
 * **Frontend:**
   1. Vista en `/pedidos` con buscador por código. El selector *"Por DNI/RUC"* queda para RF-16-DOC (§3.1).
   2. Si busca por código exacto y existe: abre de inmediato el detalle de la orden.
@@ -70,6 +71,7 @@ Permitir al personal de mostrador buscar y listar órdenes de compra realizadas 
   - [ ] Búsqueda por código existente retorna 200 OK y carga la orden en < 1 segundo.
   - [ ] **Siguiente hito (RF-16-DOC):** búsqueda por DNI/RUC de cliente con múltiples pedidos lista las órdenes ordenadas cronológicamente, dentro del acceso acordado con G5.
   - [ ] Búsqueda de código erróneo responde 404 y muestra `EmptyState` sin romper la pantalla.
+  - [ ] Si Ventas responde `400` a la consulta por código o por documento, Retail responde `400 PARAMETRO_INVALIDO`, no `404`.
 
 ---
 

@@ -57,6 +57,13 @@
 - **Criterio que verifica:** búsqueda por DNI/RUC con múltiples pedidos devuelve la lista cronológica dentro del acceso acordado.
 - **Test previo a la implementación:** pruebas con G5 simulado para resultados cronológicos, sin resultados, autorización denegada y límites acordados.
 
+### [ ] Tarea B5 (RF-16): Diferenciar el `400` de Ventas del pedido inexistente
+- **Origen:** pedido de G5 tras la verificación del 09/12 (contrato v0.5.10, §5.6).
+- **Archivos:** `integracion/ventas/PedidosVentasHttp.java`.
+- **Qué hace:** si G5 responde `400` al detalle o a la búsqueda por documento, Retail responde `400 PARAMETRO_INVALIDO` con el campo consultado; el `404` sigue siendo `PEDIDO_NO_ENCONTRADO`.
+- **Criterio que verifica:** "Si Ventas responde 400, Retail responde 400 PARAMETRO_INVALIDO, no 404" (RF-16).
+- **Test:** `PedidosVentasHttpTest.java` con G5 simulado — `400` → `PARAMETRO_INVALIDO`; `404` → pedido inexistente.
+
 ### [ ] Tarea F4 (RF-16-DOC): Buscador por Documento y Tabla Histórica
 - **Bloqueante:** contrato aprobado y tarea B4.
 - **Qué hace:** Habilita el selector por DNI/RUC y la tabla histórica con acceso al detalle, conforme al contrato aprobado.

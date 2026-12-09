@@ -1,4 +1,4 @@
-# Contrato de API — Módulo Retail (G4) · v0.5.9
+# Contrato de API — Módulo Retail (G4) · v0.5.10
 
 | Campo | Valor |
 |---|---|
@@ -158,7 +158,7 @@ Retail aplica la capa de API Management en dos sentidos:
 | **Límite de peticiones** | `ms-retail` | Ventana por minuto **por vendedor** (el `sub` del JWT) o **por IP** si la petición no trae token. Valor por defecto: `120` peticiones por minuto (`RETAIL_LIMITE_PETICIONES_POR_MINUTO`). Al excederlo responde `429 DEMASIADAS_SOLICITUDES` en el formato de §2.5, con `Retry-After` (segundos). Toda respuesta lleva `X-RateLimit-Limit` y `X-RateLimit-Remaining`. `GET /health` no cuenta |
 | **Trazabilidad** | `ms-retail` → G5, G6 y G7 | Se acepta `X-Correlation-Id` **solo si es un UUID** (el gateway de G6 responde `400 VALIDACION` a cualquier otro valor, verificado el 26/11); si no llega o no es UUID, se genera uno. Se devuelve en la respuesta, se escribe en cada línea de log (MDC `correlationId`) y se propaga en cada llamada saliente a otro módulo |
 | **Catálogo de la API** | `ms-retail` | OpenAPI publicado en `/v3/api-docs` y Swagger UI en `/swagger-ui.html` |
-| **Consumo de Ventas** | API Gateway de G5 | `RETAIL_VENTAS_URL=https://g5-api-gateway.onrender.com`. Las rutas y el token de servicio de §4.3 no cambian. Límite del gateway (confirmado por G5 el 26/11): **300 por minuto por cliente** con el token de `modulo-retail`, sumando todas las cajas; 60 por minuto por IP sin token. Al pasarlo responde `429` con `Retry-After` |
+| **Consumo de Ventas** | API Gateway de G5 | `RETAIL_VENTAS_URL=https://g5-api-gateway.onrender.com`, que también es el valor por defecto si la variable falta (v0.5.10). La URL directa del servicio de Ventas no se usa: sus llamadas no quedan en las trazas del gateway. Las rutas y el token de servicio de §4.3 no cambian. Límite del gateway (confirmado por G5 el 26/11): **300 por minuto por cliente** con el token de `modulo-retail`, sumando todas las cajas; 60 por minuto por IP sin token. Al pasarlo responde `429` con `Retry-After` |
 | **Consumo de Productos** | Azure API Management de G6 | `RETAIL_PRODUCTOS_URL=https://apim-g6-productos-chile.azure-api.net/api/v1` y `RETAIL_INVENTARIO_URL` igual (G6, 27/11). El gateway directo anterior responde `403 RBAC: access denied` a todo consumidor. APIM limita las llamadas por cliente: al pasarse responde `429 Rate limit is exceeded` |
 
 Un `429` que venga de otro módulo, por ejemplo el límite de búsquedas de G7, se responde también como `429 DEMASIADAS_SOLICITUDES` y conserva su `Retry-After`.
@@ -286,7 +286,7 @@ Permisos de `modulo-retail` en `api-productos` (JWT de servicio, `client_credent
 | Registrar el pago aprobado del pedido | Incluido en `POST /api/v1/pedidos` (`canal: RETAIL`, nace `PAGADO`) | ✅ Acordado (14-Oct) |
 | Consultar pedido y su historial | `GET /api/v1/pedidos/{id}` | ✅ Acordado (14-Oct) |
 | Registrar venta offline | `POST /api/v1/pedidos` (uno a uno con `Idempotency-Key: <ventaLocalUuid>`) | ✅ Acordado (14-Oct) |
-| Buscar pedidos por DNI, RUC o código (RF-16-DOC) | `GET /api/v1/pedidos?buscar={DNI, RUC o PED-…}` (scope `ventas:pedidos:buscar-documento`). Solo devuelve pedidos `RETAIL` y de recojo en tienda. Cada resultado trae `pedidoId`, `canal`, `estado`, `total`, `moneda`, `fechaCreacion` y `nombreCliente` | ✅ Acordado con G5 (26/11) · 🟡 G7 asigna el scope cuando G5 publique la ruta |
+| Buscar pedidos por DNI, RUC o código (RF-16-DOC) | `GET /api/v1/pedidos?buscar={DNI, RUC o PED-…}` (scope `ventas:pedidos:buscar-documento`). Solo devuelve pedidos `RETAIL` y de recojo en tienda. Cada resultado trae `pedidoId`, `canal`, `estado`, `total`, `moneda`, `fechaCreacion` y `nombreCliente` | ✅ Acordado con G5 (26/11) · ✅ Scope asignado y verificado con G5 por su gateway (09/12, §5.6) |
 | Pedido de un cambio de prenda (F9) | `POST /api/v1/pedidos` con `metodoPago: CREDITO_CAMBIO` (§5.9) | ✅ Acordado con G5 (26/11) · 🟡 G5 lo publica tras su revisión |
 
 **Stock de los pedidos `RETAIL` (26/11, reemplaza el acuerdo R9):** Ventas reserva y confirma el consumo en Productos para todos los pedidos `RETAIL`, incluidos los offline. El pedido sigue naciendo `PAGADO`. Si Productos no recibe la reserva, Ventas responde `503` y Retail reintenta con la **misma** `Idempotency-Key` (como en §5.5 y §5.10).
@@ -601,6 +601,14 @@ Reimpresión del ticket. **Roles:** VENDEDOR, SUPERVISOR. **200** con la misma e
 
 - **Activación por configuración:** `RETAIL_PEDIDOS_BUSQUEDA_DOCUMENTO=g5`. Mientras G7 no asigne el scope, el valor por defecto `registro` sigue buscando solo en las ventas de este mostrador (comportamiento del Hito 4).
 - Con `g5`: si G5 responde `401` o `403`, se responde `503 VENTAS_CREDENCIAL_RECHAZADA`; una caída o un `5xx`, `503 VENTAS_NO_DISPONIBLE`; sin resultados, `404 PEDIDO_NO_ENCONTRADO`.
+- **Traducción de las respuestas de G5 (v0.5.10, acordado con G5 el 09/12)**, por código y por documento:
+
+  | G5 responde | Significado en G5 | Retail responde |
+  |---|---|---|
+  | `404` | El pedido no existe o no es visible para el token de Retail. G5 oculta así los pedidos de otros canales sin recojo en tienda | `404 PEDIDO_NO_ENCONTRADO` |
+  | `400` | Datos inválidos en la consulta | `400 PARAMETRO_INVALIDO`, con el campo (`codigoPedido`, `pedidoId` o `documentoCliente`) en `detalles`. No se confunde con un pedido inexistente |
+
+- **Verificación con G5 (09/12, por `https://g5-api-gateway.onrender.com` desde el POS desplegado):** búsqueda por DNI ficticio `70112233` → `200` con `PED-2026-00101`; por RUC ficticio `20601234567` → `200` con `PED-2026-00102` y `PED-2026-00105`; detalle de `PED-2026-00101` → `200`; detalle de `PED-2026-00097` (canal CHATBOT, delivery) → `404`. Cada llamada se identifica en las trazas de G5 por su `X-Correlation-Id`.
 
 #### `GET /api/v1/retail/pedidos`
 Ejemplo del hito actual: `GET /api/v1/retail/pedidos?codigoPedido=PED-2026-00981&page=0&size=20`
@@ -615,7 +623,7 @@ Ejemplo del hito actual: `GET /api/v1/retail/pedidos?codigoPedido=PED-2026-00981
 | `size` | query | `integer` | No | `20` | Ver §2.7 |
 
 - **200 OK** (paginado, §2.7): `items` ordenados del más reciente al más antiguo, cada uno con `pedidoId`, `canal`, `fechaCreacion`, `estadoComercial`, `total`.
-- **Errores:** `404 PEDIDO_NO_ENCONTRADO`.
+- **Errores:** `400 PARAMETRO_OBLIGATORIO`, `400 PARAMETRO_INVALIDO` (también cuando G5 rechaza la consulta con `400`), `404 PEDIDO_NO_ENCONTRADO`, `503 VENTAS_CREDENCIAL_RECHAZADA`, `503 VENTAS_NO_DISPONIBLE`.
 
 #### `GET /api/v1/retail/pedidos/{pedidoId}`
 - **Roles:** VENDEDOR, SUPERVISOR.
@@ -627,6 +635,7 @@ Ejemplo del hito actual: `GET /api/v1/retail/pedidos?codigoPedido=PED-2026-00981
 
 - **200 OK:** cabecera, líneas (`sku`, nombre, talla, color, cantidad, precio) e `historialEstados` en orden cronológico ascendente.
 - Los estados se separan por dimensión (X-P0-08): `estadoComercial`, `estadoPago`, `modalidad` (`DELIVERY` · `PICKUP` · `IN_STORE`) y `estadoFulfillment`. Los valores exactos son los que publique Ventas.
+- **Errores:** `400 PARAMETRO_INVALIDO` (G5 rechaza la consulta con `400`), `404 PEDIDO_NO_ENCONTRADO` (inexistente o no visible para Retail), `503 VENTAS_CREDENCIAL_RECHAZADA`, `503 VENTAS_NO_DISPONIBLE`.
 - **Integración por código:** `GET /api/v1/pedidos/{pedidoId}` de G5 con `ventas:pedidos:consultar`; G5 confirmó el acceso al detalle y su historial. El filtro local por DNI de la bandeja Pickup (§5.7) solo cubre recojos pendientes de la tienda y no sustituye RF-16-DOC. Esta definición de contrato no acredita por sí sola una integración desplegada de F6.
 
 ### 5.7. F7 — Retiro en tienda (pickup) · 🟢 integrado con Ventas (G5) en la Semana 11
@@ -1060,7 +1069,7 @@ Para el Hito 3 la entrega se aísla con mocks controlados (Guía Semana 7). Regl
 | ~~Stock del cambio directo~~ ✅ Va por el pedido de Ventas con `CREDITO_CAMBIO`; Postventa reintegra sola (§5.9) | §5.9 | Ventas/Postventa |
 | ~~`metodoPago` del cambio~~ ✅ `CREDITO_CAMBIO` + `montoCreditoCambio` + `pedidoOrigenId` + `itemsDevueltos` (§5.9). Ya está en el contrato de G5 v1.12.0. 🟡 Falta que publiquen el código | §5.9 | Ventas |
 | ~~`location_id` y scopes de `api-productos`~~ ✅ `location_id` de Miraflores dado por G6; scopes asignados por G7 (26/11). 🟡 Verificar el token nuevo | Outbox de F12 (§2.9) y §4.2 | Retail (Mihael) |
-| Búsqueda de pedidos por documento (RF-16-DOC). Ruta y campos acordados con G5 (§4.3) | §5.6 | Seguridad asigna `ventas:pedidos:buscar-documento` cuando G5 publique |
+| ~~Búsqueda de pedidos por documento (RF-16-DOC)~~ ✅ Scope `ventas:pedidos:buscar-documento` asignado; verificado con G5 por su gateway el 09/12 (§5.6) | §5.6 | Seguridad · Ventas |
 | Rutas `/usuarios/*` de G7 disponibles en Render | F3 real (§4.1) | Seguridad |
 | Política intermodular de cambios y garantía (G4-P1-03) | Semana 11 fija 7 días para el cambio comercial de mostrador; la garantía se deriva a Postventa | Retail + Postventa |
 
@@ -1083,7 +1092,7 @@ Estados: **PROPUESTO** (redactado, falta aprobación) · **APROBADO** (se puede 
 | `POST /retail/caja/turnos` · `GET …/actual` | F8 | 🟢 | PROPUESTO | Según la matriz de RF |
 | `POST …/turnos/{id}/movimientos` · `…/cierre` | F8 | — | PROPUESTO | Según la matriz de RF |
 | `/retail/carritos-espera/*` | F4 | — | PROPUESTO | Según la matriz de RF |
-| `/retail/pedidos/*` | F6 | — | APROBADO (v0.5.2). La búsqueda por documento en G5 se activa al asignar el scope | Mihael (backend) · Kevin (SPA) |
+| `/retail/pedidos/*` | F6 | — | APROBADO (v0.5.2). Búsqueda por documento verificada con G5 el 09/12 (v0.5.10) | Mihael (backend) · Kevin (SPA) |
 | `/retail/pickup/*` | F7 | — | PROPUESTO (integrado con G5 en S11) | Maylle |
 | `GET /retail/cambios/validar/{boletaNumero}` | F9 | — | APROBADO para Semana 11 (PO) | Cristhian |
 | `POST /retail/cambios` (cambio directo) | F9 | — | PROPUESTO para Semana 14 (PO). `MAYOR_VALOR` depende de G5 y el inventario real de G6 (§7.1); se programa con mocks | Cristhian |
@@ -1125,6 +1134,12 @@ Estados: **PROPUESTO** (redactado, falta aprobación) · **APROBADO** (se puede 
 ---
 
 ## 11. Cambios respecto de v0.4
+
+**v0.5.10 (09/12, búsqueda por documento verificada con G5):**
+
+- **F6 (§4.3, §5.6):** RF-16-DOC queda verificado con G5 por su gateway: búsqueda por DNI y RUC, detalle permitido y `404` para un pedido de otro canal sin recojo en tienda. El scope `ventas:pedidos:buscar-documento` ya está asignado.
+- **F6 (§5.6):** un `400` de G5 (datos inválidos) se responde `400 PARAMETRO_INVALIDO` y deja de confundirse con `404 PEDIDO_NO_ENCONTRADO`, a pedido de G5.
+- **Consumo de Ventas (§2.8):** el gateway de G5 es también el valor por defecto de `RETAIL_VENTAS_URL`. El despliegue apuntaba a la URL directa del servicio de Ventas y sus llamadas no aparecían en las trazas del gateway; se corrigió el 09/12.
 
 **v0.5.9 (28/11, cliente genérico en la contingencia):**
 
