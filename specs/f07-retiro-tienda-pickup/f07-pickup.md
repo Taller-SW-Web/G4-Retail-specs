@@ -54,11 +54,11 @@ Permitir al personal de mostrador visualizar la bandeja exclusiva de pedidos asi
   3. Tarjeta `PickupCard` con código, cliente, bultos, fecha y casillero de trastienda (muestra *DNI no registrado* si falta).
   4. Botón *"Procesar Retiro"* en cada tarjeta. Si el pedido pertenece a otra sede o está en camino, muestra aviso ámbar y bloquea la entrega.
 * **Criterios de Aceptación (RF-18):**
-  - [ ] La bandeja solo muestra pedidos asignados a la tienda del vendedor en sesión.
-  - [ ] Dos sucursales distintas consultan cada una su propia bandeja; una tienda sin código configurado responde `409` en vez de usar otra sucursal.
+  - [x] La bandeja solo muestra pedidos asignados a la tienda del vendedor en sesión.
+  - [x] Dos sucursales distintas consultan cada una su propia bandeja; una tienda sin código configurado responde `409` en vez de usar otra sucursal.
   - [ ] Pedidos con despacho a domicilio nunca aparecen en esta bandeja.
-  - [ ] Búsqueda por DNI filtra y resalta la tarjeta de la orden lista en menos de 300 ms.
-  - [ ] Si la orden aún está en camino, el sistema impide iniciar el retiro y alerta al vendedor.
+  - [x] Búsqueda por DNI filtra y resalta la tarjeta de la orden lista en menos de 300 ms.
+  - [x] Si la orden aún está en camino, el sistema impide iniciar el retiro y alerta al vendedor.
 
 ---
 
@@ -82,11 +82,11 @@ Permitir al personal de mostrador visualizar la bandeja exclusiva de pedidos asi
   4. Botón *"Confirmar y Registrar Entrega"* habilitado solo con checkbox marcado y datos válidos.
   5. Al responder 200 OK: cierra modal, muestra toast de éxito y retira la orden de la bandeja.
 * **Criterios de Aceptación (RF-19):**
-  - [ ] Retiro por titular autocompleta su nombre y exige digitar el DNI del documento, que debe coincidir con el del pedido.
-  - [ ] Si el pedido no tiene DNI del titular, no se puede confirmar como titular con ningún DNI.
-  - [ ] Retiro por tercero exige DNI de 8 dígitos, nombres de quien retira y carta poder verificada.
-  - [ ] Checkbox de verificación física no marcado mantiene inactivo el botón de confirmación.
-  - [ ] La confirmación retira el pedido de la bandeja activa y registra la constancia oficial.
+  - [x] Retiro por titular autocompleta su nombre y exige digitar el DNI del documento, que debe coincidir con el del pedido.
+  - [x] Si el pedido no tiene DNI del titular, no se puede confirmar como titular con ningún DNI.
+  - [x] Retiro por tercero exige DNI de 8 dígitos, nombres de quien retira y carta poder verificada.
+  - [x] Checkbox de verificación física no marcado mantiene inactivo el botón de confirmación.
+  - [x] La confirmación retira el pedido de la bandeja activa y registra la constancia oficial.
 
 ---
 

@@ -25,7 +25,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 **Criterios de aceptación**
 
 - [ ] Una boleta emitida por F5 se recupera tras reiniciar el backend y conserva el pedido, los importes y las cantidades compradas.
-- [ ] Una compra confirmada permite seleccionar unidades en el día siete y bloquea la operación en el día ocho.
+- [x] Una compra confirmada permite seleccionar unidades en el día siete y bloquea la operación en el día ocho.
 - [ ] La consulta rechaza una boleta inexistente y una venta no confirmada.
 
 ### <a id="rf-24"></a>RF-24: Inspección física de la prenda
@@ -35,7 +35,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 
 **Criterios de aceptación**
 
-- [ ] La interfaz y la API bloquean un cambio de talla sin etiquetas intactas o con signos de uso.
+- [x] La interfaz y la API bloquean un cambio de talla sin etiquetas intactas o con signos de uso.
 - [ ] La inspección registra el estado del empaque y el identificador del vendedor autenticado.
 
 ### <a id="rf-25"></a>RF-25: Cambio directo de prenda
@@ -52,12 +52,12 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 
 **Criterios de aceptación**
 
-- [ ] Un cambio de talla del mismo modelo se registra sin cobro, sin boleta y sin pedido nuevo aunque el precio vigente sea distinto, y la constancia `CAMB-…` referencia la boleta original.
-- [ ] Un cambio de mayor valor cobra exactamente la diferencia, emite una boleta por el total nuevo y crea el pedido en Ventas con la misma clave.
-- [ ] Un cambio de menor valor se rechaza con `CAMBIO_MENOR_VALOR` y no registra nada.
+- [x] Un cambio de talla del mismo modelo se registra sin cobro, sin boleta y sin pedido nuevo aunque el precio vigente sea distinto, y la constancia `CAMB-…` referencia la boleta original.
+- [x] Un cambio de mayor valor cobra exactamente la diferencia, emite una boleta por el total nuevo y crea el pedido en Ventas con la misma clave.
+- [x] Un cambio de menor valor se rechaza con `CAMBIO_MENOR_VALOR` y no registra nada.
 - [ ] El arqueo del turno suma solo la diferencia cobrada.
 - [ ] El cambio registra el reintegro de la prenda devuelta y el consumo de las nuevas en el puerto de inventario. Si el puerto falla, el cambio se confirma igual y los movimientos quedan `PENDIENTE`.
-- [ ] Un reintento con la misma clave devuelve el cambio original. Dos solicitudes concurrentes no superan las unidades compradas.
+- [x] Un reintento con la misma clave devuelve el cambio original. Dos solicitudes concurrentes no superan las unidades compradas.
 
 ## 3. Dependencias
 

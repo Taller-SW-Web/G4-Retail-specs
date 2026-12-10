@@ -56,7 +56,7 @@ Permitir al personal de mostrador buscar a un cliente en 1 segundo ingresando su
   5. Si no existe: notifica que no se encuentra registrado y abre automáticamente el modal de alta rápida.
 * **Criterios de Aceptación (RF-07):**
   - [ ] Búsqueda con DNI registrado responde 200 OK en < 500 ms y autocompleta los datos en la pantalla de venta.
-  - [ ] Búsqueda con DNI no existente responde 404 Not Found y abre la opción de alta rápida.
+  - [x] Búsqueda con DNI no existente responde 404 Not Found y abre la opción de alta rápida.
   - [ ] Presionar la tecla `Enter` dentro del campo de documento ejecuta la búsqueda directamente.
   - [ ] Permite cambiar o desvincular al cliente con un clic si se ingresó un documento equivocado.
 
@@ -75,10 +75,10 @@ Permitir al personal de mostrador buscar a un cliente en 1 segundo ingresando su
   4. Al responder 201 Created, cierra el modal, muestra notificación verde (*toast*) y asocia al cliente al carrito activo sin alterar ningún ítem escaneado.
   5. Cerrar el modal o presionar `Escape` no borra el contenido del carrito.
 * **Criterios de Aceptación (RF-08):**
-  - [ ] Búsqueda fallida de DNI precarga el modal con dicho documento ya escrito.
-  - [ ] Guardar datos válidos responde 201 Created y asocia al cliente en menos de 2 segundos.
-  - [ ] Durante todo el proceso de registro, los artículos agregados al carrito se mantienen intactos.
-  - [ ] Cancelar el modal no pierde la orden y permite continuar atendiendo.
+  - [x] Búsqueda fallida de DNI precarga el modal con dicho documento ya escrito.
+  - [x] Guardar datos válidos responde 201 Created y asocia al cliente en menos de 2 segundos.
+  - [x] Durante todo el proceso de registro, los artículos agregados al carrito se mantienen intactos.
+  - [x] Cancelar el modal no pierde la orden y permite continuar atendiendo.
 
 ---
 
@@ -119,11 +119,11 @@ Permitir al personal de mostrador buscar a un cliente en 1 segundo ingresando su
     - [x] Buscar por RUC responde `400 DATO_INVALIDO` aunque ese RUC esté registrado; el alta sí lo admite.
     - [x] Un correo sin formato válido (por ejemplo `rosa@correo..com`) responde `400`.
   * **Frontend** — pendientes hasta integrar el PR de `feat/f3-cliente-ui-regex` a `develop`:
-    - [ ] Intentar escribir letras en el campo de DNI o RUC no produce ningún caracter.
-    - [ ] DNI de 7 dígitos mantiene el botón inhabilitado con advertencia de longitud insuficiente.
-    - [ ] RUC que inicia con "30" (o "15", "17") muestra error inmediato de prefijo no autorizado.
-    - [ ] El selector ofrece CE y pasaporte, que aceptan letras y respetan sus rangos de longitud.
-    - [ ] Un correo sin formato válido (por ejemplo `rosa@correo..com`) bloquea el guardado en el modal.
+    - [x] Intentar escribir letras en el campo de DNI o RUC no produce ningún caracter.
+    - [x] DNI de 7 dígitos mantiene el botón inhabilitado con advertencia de longitud insuficiente.
+    - [x] RUC que inicia con "30" (o "15", "17") muestra error inmediato de prefijo no autorizado.
+    - [x] El selector ofrece CE y pasaporte, que aceptan letras y respetan sus rangos de longitud.
+    - [x] Un correo sin formato válido (por ejemplo `rosa@correo..com`) bloquea el guardado en el modal.
 
 ---
 

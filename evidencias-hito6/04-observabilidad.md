@@ -12,6 +12,22 @@ Guía y artefactos: `G4-Retail-backend/infra/observabilidad/`.
 | Dashboard | `dashboard-retail.json`: 3 secciones y 15 gráficos (negocio, API y JVM, integraciones) | Importable en Grafana |
 | Alertas | `alertas-retail.yaml`: errores 5xx > 5 %, p95 > 2 s, incidencias que no llegan a G6, más de 30 rechazos de seguridad en 5 min | Importable en Grafana |
 
+## Resultado en producción (10/12/2026)
+
+- Stack de Grafana Cloud en US East; token OTLP de solo escritura (`g4-retail-backend-railway`).
+- Railway: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`,
+  `OTEL_SERVICE_NAME=g4-retail-backend`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=produccion` y
+  `OTEL_INSTRUMENTATION_MICROMETER_ENABLED=true`. `JAVA_TOOL_OPTIONS` sube el metaspace a 256 MB por el agente.
+- **Hallazgo:** el agente 2.x trae apagado el puente de Micrometer. Sin
+  `OTEL_INSTRUMENTATION_MICROMETER_ENABLED=true` llegaban las métricas HTTP y JVM, pero no las `retail_*`.
+- Llegan a Prometheus: `http_server_request_duration_seconds` por ruta, `http_client_request_duration_seconds`
+  hacia `g5-api-gateway.onrender.com`, `apim-g6-productos-chile.azure-api.net` y `g7-auth-service.onrender.com`,
+  JVM, pool de BD y `retail_outbox_*`. Las series `retail_ventas*` y `retail_seguridad_rechazos*` aparecen con
+  el primer evento.
+- Dashboard importado: `/d/retail-g4-pos`. Carpeta de alertas `Retail G4` con las 4 reglas del YAML
+  (umbral como expresión de Grafana) y el contact point de correo `retail-g4-correo`.
+
 ## Pendiente (Mihael)
-- [ ] Cuenta de Grafana Cloud y variables `OTEL_*` en Railway.
+- [x] Cuenta de Grafana Cloud y variables `OTEL_*` en Railway.
 - [ ] Capturas: dashboard con datos reales, una traza que cruce a G5 o G6 y la lista de alertas.
+- [ ] Opcional: chequeo sintético a `/actuator/health` (Testing & synthetics).
