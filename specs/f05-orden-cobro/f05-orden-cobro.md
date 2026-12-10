@@ -27,7 +27,7 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
   * Decremento del stock en `RET_STOCK_TIENDA` y manejo de conflicto de concurrencia (`409 Conflict`).
   * Reglas SUNAT: DNI obligatorio para ventas >= S/ 700.00; RUC de 11 dígitos para facturas.
   * Generación de comprobante con serie y número correlativo oficial incremental.
-  * Emisión opcional de Ticket de Regalo / Cambio (sin importes visibles y con código de canje a 30 días).
+  * Emisión opcional de Ticket de Regalo / Cambio (sin importes visibles y con código de canje a 7 días, el mismo plazo del cambio en mostrador de F9).
   * Vista previa del ticket térmico con botón de impresión directa (`window.print()`) y reinicio de venta.
 * **Excluido:**
   * Integración hardware por cable con datáfonos de tarjetas (se digita la referencia del voucher).
@@ -92,7 +92,7 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
   1. Valida reglas tributarias SUNAT (RN-01):
      * Si `tipo == "FACTURA"`: exige cliente con RUC de 11 dígitos y razón social.
      * Si `tipo == "BOLETA"` y `total >= 700.00`: exige obligatoriamente DNI y nombre (no permite anónimo).
-  2. Si `emitirTicketRegalo == true`: genera estructura secundaria de cortesía sin precios visibles, con código de barras de canje y vigencia de 30 días.
+  2. Si `emitirTicketRegalo == true`: genera estructura secundaria de cortesía sin precios visibles, con código de barras de canje y vigencia de 7 días (plazo de F9).
   3. Asigna serie y correlativo autoincremental protegido contra concurrencia (`B001` para boletas, `F001` para facturas).
   4. Retorna la estructura completa del comprobante con fecha/hora y cadena de código QR fiscal.
 * **Frontend:**
