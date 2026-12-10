@@ -54,9 +54,9 @@ Permitir al personal de mostrador encontrar instantáneamente cualquier artícul
   4. Búsqueda por texto libre con *debouncing* de 300 ms.
   5. Cuadrícula fluida de tarjetas de producto mostrando foto, nombre, marca y precio en Soles (`S/ 199.90`).
 * **Criterios de Aceptación (RF-04):**
-  - [ ] Búsqueda por SKU o código de barras exacto escaneado devuelve el producto en menos de 800 ms.
-  - [ ] Búsqueda por texto parcial lista los artículos coincidentes en nombre o descripción.
-  - [ ] Filtro por disciplina filtra reactivamente la grilla sin recargar la página.
+  - [x] Búsqueda por SKU o código de barras exacto escaneado devuelve el producto en menos de 800 ms.
+  - [x] Búsqueda por texto parcial lista los artículos coincidentes en nombre o descripción.
+  - [x] Filtro por disciplina filtra reactivamente la grilla sin recargar la página.
   - [ ] Búsqueda sin coincidencias muestra `EmptyState` amigable sin romper la aplicación.
 
 ---
@@ -74,8 +74,8 @@ Permitir al personal de mostrador encontrar instantáneamente cualquier artícul
   4. Resalta la opción seleccionada con borde de alto contraste. Variantes sin existencia se visualizan atenuadas (*disabled*).
   5. Permite cerrar el modal con `Escape` o clic fuera del contenedor.
 * **Criterios de Aceptación (RF-05):**
-  - [ ] Producto con múltiples tallas y colores despliega correctamente ambas matrices.
-  - [ ] Cambiar de color actualiza el SKU mostrado y las tallas correspondientes.
+  - [x] Producto con múltiples tallas y colores despliega correctamente ambas matrices.
+  - [x] Cambiar de color actualiza el SKU mostrado y las tallas correspondientes.
   - [ ] La selección de talla se realiza en un solo toque o clic.
   - [ ] El modal es navegable con mouse, pantalla táctil y teclado.
 
@@ -99,10 +99,10 @@ Permitir al personal de mostrador encontrar instantáneamente cualquier artícul
   2. Si `stockTienda > 0`: habilita botón de venta inmediata.
   3. Si `stockTienda == 0`: bloquea la venta presencial inmediata en mostrador.
 * **Criterios de Aceptación (RF-06):**
-  - [ ] Variante con existencias locales muestra badge verde y permite venta presencial.
-  - [ ] Variante con stock crítico (1-3) muestra advertencia ámbar.
-  - [ ] Variante con 0 en tienda y stock central previene agregar como venta física inmediata de mostrador.
-  - [ ] Variante con stock 0 total inhabilita cualquier botón de compra.
+  - [x] Variante con existencias locales muestra badge verde y permite venta presencial.
+  - [x] Variante con stock crítico (1-3) muestra advertencia ámbar.
+  - [x] Variante con 0 en tienda y stock central previene agregar como venta física inmediata de mostrador.
+  - [x] Variante con stock 0 total inhabilita cualquier botón de compra.
 
 ---
 

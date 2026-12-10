@@ -53,9 +53,9 @@ Dotar a la terminal POS de una arquitectura de alta disponibilidad y resiliencia
      - Deshabilita el medio de pago "Tarjeta POS" manteniendo únicamente "Efectivo".
   3. Al restablecer la red, cambia el banner a verde *"Conexión restablecida — Sincronizando..."* e inicia el envío.
 * **Criterios de Aceptación (RF-26):**
-  - [ ] Desconexión de red activa el modo de contingencia en menos de 2 segundos.
-  - [ ] En modo offline, deshabilita "Tarjeta POS" y mantiene activo "Efectivo".
-  - [ ] Permite continuar escaneando prendas y cobrando en efectivo sin pantallas de error.
+  - [x] Desconexión de red activa el modo de contingencia en menos de 2 segundos.
+  - [x] En modo offline, deshabilita "Tarjeta POS" y mantiene activo "Efectivo".
+  - [x] Permite continuar escaneando prendas y cobrando en efectivo sin pantallas de error.
 
 ---
 
@@ -72,9 +72,9 @@ Dotar a la terminal POS de una arquitectura de alta disponibilidad y resiliencia
   3. Emite ticket térmico impreso con la leyenda *"COMPROBANTE EMITIDO EN CONTINGENCIA OFFLINE"* y los primeros 8 dígitos del hash SHA-256.
   4. Retención garantizada en IndexedDB incluso si se cierra el navegador.
 * **Criterios de Aceptación (RF-27):**
-  - [ ] Venta offline guarda registro con UUID y estado `PENDIENTE` en IndexedDB.
-  - [ ] Cerrar y reabrir el navegador preserva las ventas en cola intactas.
-  - [ ] El ticket impreso incluye la leyenda de contingencia y el hash de seguridad.
+  - [x] Venta offline guarda registro con UUID y estado `PENDIENTE` en IndexedDB.
+  - [x] Cerrar y reabrir el navegador preserva las ventas en cola intactas.
+  - [x] El ticket impreso incluye la leyenda de contingencia y el hash de seguridad.
 
 ---
 
@@ -94,7 +94,7 @@ Dotar a la terminal POS de una arquitectura de alta disponibilidad y resiliencia
 * **Criterios de Aceptación (RF-28):**
   - [ ] Conectar la red dispara el envío automático en background sin intervención manual.
   - [ ] Reintentar el envío por red inestable no duplica órdenes (idempotencia por UUID).
-  - [ ] Los registros en IndexedDB quedan marcados como `RESINCRONIZADO`.
+  - [x] Los registros en IndexedDB quedan marcados como `RESINCRONIZADO`.
 
 ---
 

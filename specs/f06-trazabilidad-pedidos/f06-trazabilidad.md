@@ -68,10 +68,10 @@ Permitir al personal de mostrador buscar y listar órdenes de compra realizadas 
   3. **Siguiente hito (RF-16-DOC):** si busca por DNI/RUC, muestra tabla de compras históricas del cliente con N° Pedido, Fecha, Canal, Total y Estado, dentro del acceso que se acuerde con G5.
   4. Botón *"Ver Detalle"* en cada fila para cargar la trazabilidad profunda.
 * **Criterios de Aceptación (RF-16):**
-  - [ ] Búsqueda por código existente retorna 200 OK y carga la orden en < 1 segundo.
-  - [ ] **Siguiente hito (RF-16-DOC):** búsqueda por DNI/RUC de cliente con múltiples pedidos lista las órdenes ordenadas cronológicamente, dentro del acceso acordado con G5.
-  - [ ] Búsqueda de código erróneo responde 404 y muestra `EmptyState` sin romper la pantalla.
-  - [ ] Si Ventas responde `400` a la consulta por código o por documento, Retail responde `400 PARAMETRO_INVALIDO`, no `404`.
+  - [x] Búsqueda por código existente retorna 200 OK y carga la orden en < 1 segundo.
+  - [x] **Siguiente hito (RF-16-DOC):** búsqueda por DNI/RUC de cliente con múltiples pedidos lista las órdenes ordenadas cronológicamente, dentro del acceso acordado con G5.
+  - [x] Búsqueda de código erróneo responde 404 y muestra `EmptyState` sin romper la pantalla.
+  - [x] Si Ventas responde `400` a la consulta por código o por documento, Retail responde `400 PARAMETRO_INVALIDO`, no `404`.
 
 ---
 
@@ -88,9 +88,9 @@ Permitir al personal de mostrador buscar y listar órdenes de compra realizadas 
      - Si la orden fue anulada: interrupción de la línea con nodo rojo de cancelación.
   3. Tabla desglosada de prendas con fotos miniaturas, variantes y subtotales.
 * **Criterios de Aceptación (RF-17):**
-  - [ ] La línea de tiempo refleja cada cambio de estado con fecha y hora legibles.
-  - [ ] El badge de estado adopta el color semántico correspondiente según el Design System.
-  - [ ] Los pedidos con modalidad Pickup muestran la tienda física y aviso de recojo disponible.
+  - [x] La línea de tiempo refleja cada cambio de estado con fecha y hora legibles.
+  - [x] El badge de estado adopta el color semántico correspondiente según el Design System.
+  - [x] Los pedidos con modalidad Pickup muestran la tienda física y aviso de recojo disponible.
 
 ---
 

@@ -66,10 +66,10 @@ Gestionar de forma reactiva la orden en mostrador mediante un panel lateral perm
   5. Botón *"Vaciar Carrito"* con modal de confirmación.
   6. Persistencia en `localStorage` para evitar pérdidas ante recarga de página.
 * **Criterios de Aceptación (RF-10):**
-  - [ ] Agregar un producto nuevo lo lista con cantidad 1 y subtotal correcto.
-  - [ ] No permite incrementar unidades por encima del `stockTienda` disponible.
-  - [ ] Pausar venta limpia el mostrador y permite recuperarla íntegra desde la bandeja de suspendidos.
-  - [ ] Recargar la página (F5) preserva los artículos y cantidades del carrito.
+  - [x] Agregar un producto nuevo lo lista con cantidad 1 y subtotal correcto.
+  - [x] No permite incrementar unidades por encima del `stockTienda` disponible.
+  - [x] Pausar venta limpia el mostrador y permite recuperarla íntegra desde la bandeja de suspendidos.
+  - [x] Recargar la página (F5) preserva los artículos y cantidades del carrito.
 
 ---
 
@@ -86,10 +86,10 @@ Gestionar de forma reactiva la orden en mostrador mediante un panel lateral perm
   3. Si el cupón no es válido: muestra texto rojo *"Cupón no válido o vencido"* sin alterar los ítems.
   4. Resumen financiero muestra línea en verde: *"Descuento Total: - S/ XX.XX"*.
 * **Criterios de Aceptación (RF-11):**
-  - [ ] Productos en promoción automática aplican el descuento sin requerir cupón.
-  - [ ] Ingreso de cupón válido descuenta el porcentaje/monto correspondiente de los productos aplicables.
-  - [ ] Cupón falso o vencido muestra alerta de error y mantiene los precios normales.
-  - [ ] Remover el cupón restablece los precios inmediatamente.
+  - [x] Productos en promoción automática aplican el descuento sin requerir cupón.
+  - [x] Ingreso de cupón válido descuenta el porcentaje/monto correspondiente de los productos aplicables.
+  - [x] Cupón falso o vencido muestra alerta de error y mantiene los precios normales.
+  - [x] Remover el cupón restablece los precios inmediatamente.
 
 ---
 
@@ -112,8 +112,8 @@ Gestionar de forma reactiva la orden en mostrador mediante un panel lateral perm
      * Habilitado únicamente si: `items.length > 0`, `totalPagar > 0` y cliente asociado.
      * Si el carrito está vacío o falta cliente, se muestra inhabilitado con texto orientativo.
 * **Criterios de Aceptación (RF-12):**
-  - [ ] Los cálculos matemáticos cumplen exactamente `Total = Subtotal - Descuentos` y desglose de IGV.
-  - [ ] Formato monetario estricto en Soles con 2 decimales (`S/ XX.XX`).
+  - [x] Los cálculos matemáticos cumplen exactamente `Total = Subtotal - Descuentos` y desglose de IGV.
+  - [x] Formato monetario estricto en Soles con 2 decimales (`S/ XX.XX`).
   - [ ] El botón de cobro permanece deshabilitado si el carrito tiene 0 ítems.
 
 ---
