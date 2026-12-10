@@ -58,10 +58,10 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
   5. Sección Tarjeta con campo obligatorio *"N° de Referencia / Voucher"*.
   6. Botón *"Confirmar Pago"* habilitado solo cuando el método está 100% validado.
 * **Criterios de Aceptación (RF-13):**
-  - [ ] Cobro en efectivo calcula y muestra el vuelto exacto en tiempo real.
-  - [ ] Monto recibido menor al total mantiene el botón bloqueado e indica la diferencia faltante.
-  - [ ] Pago con tarjeta exige el ingreso del número de referencia del voucher.
-  - [ ] Alternar entre efectivo y tarjeta limpia o recalcula los campos correspondientes.
+  - [x] Cobro en efectivo calcula y muestra el vuelto exacto en tiempo real.
+  - [x] Monto recibido menor al total mantiene el botón bloqueado e indica la diferencia faltante.
+  - [x] Pago con tarjeta exige el ingreso del número de referencia del voucher.
+  - [x] Alternar entre efectivo y tarjeta limpia o recalcula los campos correspondientes.
 
 ---
 
@@ -80,10 +80,10 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
   2. Al recibir 201 Created: limpia el carrito en memoria y `localStorage` y avanza a la vista de comprobante.
   3. Ante error 409 Conflict: muestra modal de quiebre de stock sin debitar dinero y permite ajustar el carrito.
 * **Criterios de Aceptación (RF-14):**
-  - [ ] Venta exitosa retorna 201 Created con un ID de pedido único no nulo.
+  - [x] Venta exitosa retorna 201 Created con un ID de pedido único no nulo.
   - [ ] El stock físico de la tienda local para cada SKU se decrementa exactamente en las unidades vendidas.
-  - [ ] Intento de venta sin turno de caja abierto o sin stock suficiente responde con error controlado y rollback completo.
-  - [ ] La orden registra inmutablemente el vendedor y la tienda del turno activo.
+  - [x] Intento de venta sin turno de caja abierto o sin stock suficiente responde con error controlado y rollback completo.
+  - [x] La orden registra inmutablemente el vendedor y la tienda del turno activo.
 
 ---
 
@@ -105,8 +105,8 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
      * Botón *"Nueva Venta"* para reiniciar el mostrador y atender al siguiente cliente.
 * **Criterios de Aceptación (RF-15):**
   - [ ] Emisión de boleta genera serie B001 y correlativo secuencial único.
-  - [ ] Venta mayor a S/ 700.00 exige DNI para poder emitir el comprobante.
-  - [ ] Venta con factura exige RUC de 11 dígitos y razón social.
+  - [x] Venta mayor a S/ 700.00 exige DNI para poder emitir el comprobante.
+  - [x] Venta con factura exige RUC de 11 dígitos y razón social.
   - [ ] Opción de regalo genera ticket secundario sin importes monetarios.
   - [ ] Botón "Nueva Venta" restablece la terminal en blanco para el próximo cliente.
 

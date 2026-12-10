@@ -40,10 +40,10 @@ Permitir al personal de tienda reportar ágilmente una incidencia física sobre 
 4. Retorna `201 Created` con el ID de la incidencia y la confirmación de puesta en cuarentena.
 
 #### Criterios de Aceptación (RF-32)
-- [ ] **CA-RF32-01:** Escanear el código de barras de una prenda rota en el modal carga automáticamente su nombre, SKU y talla/color.
-- [ ] **CA-RF32-02:** Seleccionar el motivo "Costura dañada" y confirmar guarda la incidencia en estado `EN_CUARENTENA`.
-- [ ] **CA-RF32-03:** El sistema asocia automáticamente el vendedor autenticado que reportó el incidente para control de calidad y auditoría.
-- [ ] **CA-RF32-04:** Enviar el formulario sin seleccionar tipo de falla muestra validación de campo requerido.
+- [x] **CA-RF32-01:** Escanear el código de barras de una prenda rota en el modal carga automáticamente su nombre, SKU y talla/color.
+- [x] **CA-RF32-02:** Seleccionar el motivo "Costura dañada" y confirmar guarda la incidencia en estado `EN_CUARENTENA`.
+- [x] **CA-RF32-03:** El sistema asocia automáticamente el vendedor autenticado que reportó el incidente para control de calidad y auditoría.
+- [x] **CA-RF32-04:** Enviar el formulario sin seleccionar tipo de falla muestra validación de campo requerido.
 
 ---
 
@@ -71,9 +71,9 @@ Asegurar que inmediatamente tras el registro de una incidencia (RF-32), la unida
    * Respaldo en el backend: `POST /api/v1/retail/carritos/calcular` rechaza el SKU con `422 SKU_EN_CUARENTENA` aunque la SPA no lo haya bloqueado (contrato §5.4).
 
 #### Criterios de Aceptación (RF-33)
-- [ ] **CA-RF33-01:** Reportar una prenda con stock de 1 unidad inactiva la talla para la venta en el catálogo de inmediato.
-- [ ] **CA-RF33-02:** Intentar escanear el código de barras de la prenda en cuarentena bloquea la adición al carrito con alerta explícita: *"PRODUCTO BLOQUEADO POR CUARENTENA"*.
-- [ ] **CA-RF33-03:** La bandeja de cuarentena lista la prenda con su número de incidencia, SKU y motivo de retención.
+- [x] **CA-RF33-01:** Reportar una prenda con stock de 1 unidad inactiva la talla para la venta en el catálogo de inmediato.
+- [x] **CA-RF33-02:** Intentar escanear el código de barras de la prenda en cuarentena bloquea la adición al carrito con alerta explícita: *"PRODUCTO BLOQUEADO POR CUARENTENA"*.
+- [x] **CA-RF33-03:** La bandeja de cuarentena lista la prenda con su número de incidencia, SKU y motivo de retención.
 
 ---
 
@@ -100,11 +100,11 @@ Permitir al jefe de tienda consolidar las prendas en cuarentena al cierre de tur
 2. Retorna `201 Created` con los datos del acta para imprimirla desde el POS.
 
 #### Criterios de Aceptación (RF-34)
-- [ ] **CA-RF34-01:** Selección de prendas en cuarentena y emisión del acta cambia su estado según el destino (`DEVOLUCION_CENTRAL` → `DERIVADO_ALMACEN`; `BAJA_DEFINITIVA` y `AJUSTE_PERDIDA` → `BAJA_DEFINITIVA`), retirándolas de la bandeja activa de cuarentena.
-- [ ] **CA-RF34-05:** Incluir una incidencia en `PENDIENTE_REPORTE` (aún no aceptada por Inventory) responde `409 INCIDENCIA_NO_EN_CUARENTENA` y no emite el acta.
+- [x] **CA-RF34-01:** Selección de prendas en cuarentena y emisión del acta cambia su estado según el destino (`DEVOLUCION_CENTRAL` → `DERIVADO_ALMACEN`; `BAJA_DEFINITIVA` y `AJUSTE_PERDIDA` → `BAJA_DEFINITIVA`), retirándolas de la bandeja activa de cuarentena.
+- [x] **CA-RF34-05:** Incluir una incidencia en `PENDIENTE_REPORTE` (aún no aceptada por Inventory) responde `409 INCIDENCIA_NO_EN_CUARENTENA` y no emite el acta.
 - [ ] **CA-RF34-02:** El sistema invoca exitosamente la API de Productos y Ofertas reportando el ajuste de inventario.
-- [ ] **CA-RF34-03:** El acta generada cuenta con número correlativo inmutable, marca de tiempo y desglose detallado apto para impresión.
-- [ ] **CA-RF34-04:** Intentar generar un acta sin seleccionar ninguna prenda muestra validación de lista vacía.
+- [x] **CA-RF34-03:** El acta generada cuenta con número correlativo inmutable, marca de tiempo y desglose detallado apto para impresión.
+- [x] **CA-RF34-04:** Intentar generar un acta sin seleccionar ninguna prenda muestra validación de lista vacía.
 
 ---
 

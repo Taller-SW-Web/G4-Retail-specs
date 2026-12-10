@@ -51,9 +51,9 @@ Centralizar en la terminal POS una **Torre de Control Operativa de Turno**: prov
   2. Tarjetas compactas con foto, nombre, SKU y semáforo (rojo parpadeante: agotado; ámbar: últimas unidades).
   3. Muestra existencias en almacén central (ej. *"Central: 45 disponibles"*) y botón para consultar otras sedes.
 * **Criterios de Aceptación (RF-29):**
-  - [ ] Variante con stock local <= 2 aparece en el panel con semáforo ámbar.
-  - [ ] Variante con stock 0 local cambia a semáforo rojo "Agotado en tienda".
-  - [ ] El widget indica existencias en almacén central para orientar venta asistida.
+  - [x] Variante con stock local <= 2 aparece en el panel con semáforo ámbar.
+  - [x] Variante con stock 0 local cambia a semáforo rojo "Agotado en tienda".
+  - [x] El widget indica existencias en almacén central para orientar venta asistida.
 
 ---
 
@@ -67,9 +67,9 @@ Centralizar en la terminal POS una **Torre de Control Operativa de Turno**: prov
   2. Tarjetas visuales destacando: nombre del cliente, DNI, código de orden y ubicación en tienda (`📍 Anaquel B-04`).
   3. Botón verde *"Entregar Paquete"* que transiciona al modal formal de verificación física (RF-18 / RF-19).
 * **Criterios de Aceptación (RF-30):**
-  - [ ] La bandeja lista los paquetes web arribados a esa tienda física.
-  - [ ] Muestra el anaquel físico para rápida localización del bulto.
-  - [ ] Filtrar por DNI aísla la tarjeta del cliente en mostrador de inmediato.
+  - [x] La bandeja lista los paquetes web arribados a esa tienda física.
+  - [x] Muestra el anaquel físico para rápida localización del bulto.
+  - [x] Filtrar por DNI aísla la tarjeta del cliente en mostrador de inmediato.
 
 ---
 
@@ -84,9 +84,9 @@ Centralizar en la terminal POS una **Torre de Control Operativa de Turno**: prov
   3. Clic en el chip inyecta automáticamente el cupón en el Carrito POS (RF-11).
   4. Clic en *"Ver Condiciones"* despliega popover con restricciones y monto mínimo.
 * **Criterios de Aceptación (RF-31):**
-  - [ ] Barra superior despliega las campañas activas para Retail.
-  - [ ] Clic en campaña con cupón rellena automáticamente el campo del carrito POS.
-  - [ ] Campañas expiradas no aparecen en el tablón de mostrador.
+  - [x] Barra superior despliega las campañas activas para Retail.
+  - [x] Clic en campaña con cupón rellena automáticamente el campo del carrito POS.
+  - [x] Campañas expiradas no aparecen en el tablón de mostrador.
 
 ---
 

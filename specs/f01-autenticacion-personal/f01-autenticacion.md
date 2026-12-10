@@ -61,10 +61,10 @@ Permitir al usuario ingresar su correo corporativo institucional y contraseña, 
   5. Ante credenciales erróneas en G7 (401), muestra alerta: *"Credenciales incorrectas. Verifique su correo y contraseña"*.
   6. Ante usuario no asignado en Retail (403), muestra alerta: *"Usuario no registrado o inactivo en esta tienda"*.
 * **Criterios de Aceptación (RF-01):**
-  - [ ] Credenciales válidas en G7 retornan token JWT que permite consultar `GET /api/v1/retail/perfil` exitosamente con 200 OK.
-  - [ ] Credenciales erróneas en G7 retornan 401 Unauthorized con código `CREDENCIALES_INVALIDAS`.
-  - [ ] Petición a `GET /api/v1/retail/perfil` sin Bearer token retorna 401 Unauthorized.
-  - [ ] Usuario sin registro activo en `RET_PERSONAL_TIENDA` retorna 403 Forbidden con código `FORBIDDEN_USUARIO_SIN_TIENDA`.
+  - [x] Credenciales válidas en G7 retornan token JWT que permite consultar `GET /api/v1/retail/perfil` exitosamente con 200 OK.
+  - [x] Credenciales erróneas en G7 retornan 401 Unauthorized con código `CREDENCIALES_INVALIDAS`.
+  - [x] Petición a `GET /api/v1/retail/perfil` sin Bearer token retorna 401 Unauthorized.
+  - [x] Usuario sin registro activo en `RET_PERSONAL_TIENDA` retorna 403 Forbidden con código `FORBIDDEN_USUARIO_SIN_TIENDA`.
   - [ ] El botón de ingreso muestra spinner y bloquea múltiples clics accidentales.
 
 ---
@@ -84,10 +84,10 @@ Permitir al usuario ingresar su correo corporativo institucional y contraseña, 
   2. Si un usuario sin perfil autorizado intenta acceder a `/pos` o `/caja`, redirige a `/login` con advertencia de acceso denegado.
   3. Adapta la botonera y opciones según el perfil activo (funciones de supervisión restringidas).
 * **Criterios de Aceptación (RF-02):**
-  - [ ] Usuario con perfil `VENDEDOR` accede a la terminal POS para ventas, cobro y operaciones de caja.
-  - [ ] Usuario con perfil `SUPERVISOR` accede a funciones de supervisión y anulación/egresos.
-  - [ ] Usuario sin registro en `RET_PERSONAL_TIENDA` o con rol ajeno recibe 403 Forbidden (`FORBIDDEN_USUARIO_SIN_TIENDA`).
-  - [ ] Intento de navegación directa a `/pos` sin sesión autenticada redirige inmediatamente a `/login`.
+  - [x] Usuario con perfil `VENDEDOR` accede a la terminal POS para ventas, cobro y operaciones de caja.
+  - [x] Usuario con perfil `SUPERVISOR` accede a funciones de supervisión y anulación/egresos.
+  - [x] Usuario sin registro en `RET_PERSONAL_TIENDA` o con rol ajeno recibe 403 Forbidden (`FORBIDDEN_USUARIO_SIN_TIENDA`).
+  - [x] Intento de navegación directa a `/pos` sin sesión autenticada redirige inmediatamente a `/login`.
 
 ---
 
@@ -103,9 +103,9 @@ Permitir al usuario ingresar su correo corporativo institucional y contraseña, 
   4. Botón *"Cerrar Sesión"* con modal de confirmación; al confirmar, purga el token y el carrito y redirige a `/login`.
   5. Al recibir 401 por token expirado, muestra notificación y redirige al login.
 * **Criterios de Aceptación (RF-03):**
-  - [ ] Recargar la página (F5) mantiene al usuario autenticado sin solicitar clave nuevamente.
+  - [x] Recargar la página (F5) mantiene al usuario autenticado sin solicitar clave nuevamente.
   - [ ] Todas las peticiones HTTP salientes incluyen la cabecera `Authorization: Bearer <token>`.
-  - [ ] Cerrar sesión borra el token de memoria/almacenamiento y bloquea la navegación protegida.
+  - [x] Cerrar sesión borra el token de memoria/almacenamiento y bloquea la navegación protegida.
   - [ ] Token expirado fuerza el retorno a `/login` con aviso de fin de sesión.
 
 ---

@@ -55,9 +55,9 @@ Gestionar el ciclo de vida completo del turno de caja (`ABIERTO`, `CERRADO`, `OB
   3. Botón *"Confirmar Apertura"*: envía datos, cierra el modal y desbloquea el POS mostrando banner *"Turno Abierto — Caja 01 | [Nombre]"*.
 * **Criterios de Aceptación (RF-20):**
   - [ ] Terminal sin turno abierto bloquea el POS exigiendo el modal de apertura.
-  - [ ] Apertura con monto S/ 150.00 persiste el registro en estado `ABIERTO`.
-  - [ ] Intentar abrir en terminal ya abierta responde 409 Conflict y notifica al usuario.
-  - [ ] Monto negativo en el fondo inicial es bloqueado en frontend y rechazado en backend.
+  - [x] Apertura con monto S/ 150.00 persiste el registro en estado `ABIERTO`.
+  - [x] Intentar abrir en terminal ya abierta responde 409 Conflict y notifica al usuario.
+  - [x] Monto negativo en el fondo inicial es bloqueado en frontend y rechazado en backend.
 
 ---
 
@@ -72,9 +72,9 @@ Gestionar el ciclo de vida completo del turno de caja (`ABIERTO`, `CERRADO`, `OB
   2. Campos: Monto, Motivo detallado y supervisor que autoriza.
   3. Muestra en pie el saldo disponible en gaveta para advertir si el egreso es viable.
 * **Criterios de Aceptación (RF-21):**
-  - [ ] Salida de S/ 15.00 con saldo de S/ 200.00 registra con éxito y descuenta a S/ 185.00.
-  - [ ] Salida mayor al efectivo disponible es bloqueada con mensaje de fondos insuficientes.
-  - [ ] Ingreso de dinero incrementa el saldo teórico esperado.
+  - [x] Salida de S/ 15.00 con saldo de S/ 200.00 registra con éxito y descuenta a S/ 185.00.
+  - [x] Salida mayor al efectivo disponible es bloqueada con mensaje de fondos insuficientes.
+  - [x] Ingreso de dinero incrementa el saldo teórico esperado.
 
 ---
 
@@ -98,10 +98,10 @@ Gestionar el ciclo de vida completo del turno de caja (`ABIERTO`, `CERRADO`, `OB
      * Resumen de transacciones con tarjeta.
      * Botón *"Imprimir Reporte Z"* (formato ticket) y botón para cerrar sesión.
 * **Criterios de Aceptación (RF-22):**
-  - [ ] El conteo físico no revela el monto teórico del sistema antes del envío.
-  - [ ] El backend calcula la diferencia exacta entre monto físico y teórico.
-  - [ ] El cierre bloquea inmediatamente la terminal para nuevas ventas.
-  - [ ] Genera el Reporte Z listo para imprimir y archivar.
+  - [x] El conteo físico no revela el monto teórico del sistema antes del envío.
+  - [x] El backend calcula la diferencia exacta entre monto físico y teórico.
+  - [x] El cierre bloquea inmediatamente la terminal para nuevas ventas.
+  - [x] Genera el Reporte Z listo para imprimir y archivar.
 
 ---
 
