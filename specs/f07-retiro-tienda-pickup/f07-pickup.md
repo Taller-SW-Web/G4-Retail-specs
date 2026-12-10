@@ -7,7 +7,7 @@
 ---
 
 ## 1. ¿Por qué? (Problema de Negocio)
-Los clientes que compran por el canal digital (Web o Chatbot) bajo modalidad *Retiro en Tienda* (*Store Pickup*) acuden al local físico para reclamar su paquete:
+Los clientes que compran por el canal web (Marketplace; el Chatbot de G3 solo vende con entrega a domicilio) bajo modalidad *Retiro en Tienda* (*Store Pickup*) acuden al local físico para reclamar su paquete:
 1. Si el personal de mostrador no cuenta con una bandeja filtrada por su propia tienda y no puede validar si el paquete realmente se encuentra en estado `LISTO_PARA_RECOJO`, se generan entregas indebidas o búsquedas inútiles en trastienda.
 2. Si el personal entrega el paquete sin verificar la identidad física del receptor (titular o tercero autorizado) ni registrar constancia digital de entrega, se originan reclamos de mercadería no recibida y pérdidas sin trazabilidad.
 

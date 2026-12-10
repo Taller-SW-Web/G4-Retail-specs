@@ -85,5 +85,5 @@ Siguiendo la matriz cruzada de microservicios establecida en los lineamientos de
 - **Fondo Fijo (Base de Caja):** Dinero inicial en efectivo asignado al cajero al inicio de su turno para dar vuelto a los primeros clientes.
 - **SKU (Stock Keeping Unit):** Identificador alfanumérico único por variante de producto (modelo, color y talla).
 - **Código de Barras (EAN-13 / Code128):** Código numérico leído ópticamente por el escáner para agregar artículos al carrito en milisegundos.
-- **Store Pickup (Retiro en Tienda):** Modalidad de compra donde el cliente compró por Marketplace o Chatbot y retira físicamente el pedido en mostrador de Retail.
+- **Store Pickup (Retiro en Tienda):** Modalidad de compra donde el cliente compró por el Marketplace (canal web) y retira físicamente el pedido en mostrador de Retail.
 - **Nota de Crédito / Vale de Compra:** Comprobante tributario o cupón interno generado cuando un cliente realiza una devolución y recibe saldo a favor para futuras compras.

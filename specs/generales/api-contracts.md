@@ -1,9 +1,9 @@
-# Contrato de API — Módulo Retail (G4) · v0.5.10
+# Contrato de API — Módulo Retail (G4) · v0.6.0
 
 | Campo | Valor |
 |---|---|
 | Versión | **0.5.1 — integraciones reales, API Management y mecanismo asíncrono**, con el cierre de las coordinaciones con G5, G6 y G7 del 26/11 (reemplaza a v0.4) |
-| Estado | Aprobado por el PO (Mihael) para el Hito 5; las filas 🟡 siguen pendientes de los módulos dueños |
+| Estado | v0.6.0 aprobada por el PO (Mihael) para el Hito 6 (10/12): API Management propio, eventos RabbitMQ, seguridad y observabilidad. Aprobado para el Hito 5; las filas 🟡 siguen pendientes de los módulos dueños |
 | Responsable | Arquitectura de Software (Maylle) · v0.5: PO e integración (Mihael) |
 | Fecha | 26/11/2026 (v0.5) · 11/10/2026 (v0.4) |
 | Base | Specs F1–F12 (fuente de verdad) · Reporte de Consistencia Intermodular (corte 05/10/2026) · Contrato de Despacho G2 · Convenciones de Seguridad G7 · Observaciones de la revisión del pull request de v0.3 |
@@ -112,6 +112,8 @@ Se adopta **`application/problem+json` (RFC 7807)**, el mismo formato de Segurid
 | `409` | Estado incompatible, duplicado o conflicto de idempotencia |
 | `422` | Petición válida pero rechazada por una regla de negocio |
 | `429` | Límite de consultas excedido |
+
+**Códigos nuevos de v0.6.0** (ver `seguridad.md` y `eventos-asincronos.md`): `403 USUARIO_BLOQUEADO` (G7 bloqueó, desactivó o cambió los roles del usuario después de emitir su token) y `403 PASARELA_REQUERIDA` (la petición no llegó por el API Management cuando la pasarela está activa).
 | `503` | Un módulo externo no responde (la SPA puede pasar a contingencia, F10) |
 
 ### 2.6. Parámetros de consulta y de ruta
@@ -144,7 +146,7 @@ Las listas paginadas reciben:
 Y responden `{ "items": [...], "page": 0, "size": 20, "total": 57 }`, donde `page`, `size` y `total` son `integer` e `items` es un arreglo (vacío si no hay resultados).
 
 
-### 2.8. API Management (v0.5)
+### 2.8. API Management (v0.5, ampliado en v0.6.0)
 
 Retail aplica la capa de API Management en dos sentidos:
 
@@ -159,7 +161,8 @@ Retail aplica la capa de API Management en dos sentidos:
 | **Trazabilidad** | `ms-retail` → G5, G6 y G7 | Se acepta `X-Correlation-Id` **solo si es un UUID** (el gateway de G6 responde `400 VALIDACION` a cualquier otro valor, verificado el 26/11); si no llega o no es UUID, se genera uno. Se devuelve en la respuesta, se escribe en cada línea de log (MDC `correlationId`) y se propaga en cada llamada saliente a otro módulo |
 | **Catálogo de la API** | `ms-retail` | OpenAPI publicado en `/v3/api-docs` y Swagger UI en `/swagger-ui.html` |
 | **Consumo de Ventas** | API Gateway de G5 | `RETAIL_VENTAS_URL=https://g5-api-gateway.onrender.com`, que también es el valor por defecto si la variable falta (v0.5.10). La URL directa del servicio de Ventas no se usa: sus llamadas no quedan en las trazas del gateway. Las rutas y el token de servicio de §4.3 no cambian. Límite del gateway (confirmado por G5 el 26/11): **300 por minuto por cliente** con el token de `modulo-retail`, sumando todas las cajas; 60 por minuto por IP sin token. Al pasarlo responde `429` con `Retry-After` |
-| **Consumo de Productos** | Azure API Management de G6 | `RETAIL_PRODUCTOS_URL=https://apim-g6-productos-chile.azure-api.net/api/v1` y `RETAIL_INVENTARIO_URL` igual (G6, 27/11). El gateway directo anterior responde `403 RBAC: access denied` a todo consumidor. APIM limita las llamadas por cliente: al pasarse responde `429 Rate limit is exceeded` |
+| **Consumo de Productos** | API Gateway de G6 (Container Apps) | `RETAIL_PRODUCTOS_URL=https://api-gateway.calmgrass-aec0b33c.chilecentral.azurecontainerapps.io/api/v1` y `RETAIL_INVENTARIO_URL` igual, que también son los valores por defecto (v0.6.0). G6 retiró su Azure API Management el 29/11 (`apim-g6-productos-chile.azure-api.net` ya no existe). Si G6 lo restaura, volver a él es solo configuración |
+| **Publicación de la API de Retail** (v0.6.0) | Azure API Management (Consumption) de Retail | La API propia se publica en un APIM con dos productos: `retail-pos` (la SPA) y `retail-modulos` (otros grupos), cada uno con clave de suscripción (`Ocp-Apim-Subscription-Key`), límite por suscripción (`rate-limit`, 300 por minuto), CORS y métricas de uso. El APIM quita la clave y agrega `X-Retail-Pasarela` con un secreto; si `RETAIL_PASARELA_SECRETO` está definido, el backend rechaza con `403 PASARELA_REQUERIDA` lo que no la trae (salvo los health). La clave en la SPA identifica al consumidor; no reemplaza al JWT. Definición en `infra/api-management/` del backend |
 
 Un `429` que venga de otro módulo, por ejemplo el límite de búsquedas de G7, se responde también como `429 DEMASIADAS_SOLICITUDES` y conserva su `Retry-After`.
 
@@ -188,6 +191,17 @@ Las notificaciones que no deben bloquear al vendedor viajan de forma asíncrona 
 | `creado_en`, `enviado_en` | timestamptz | Auditoría |
 
 **Primer flujo asíncrono real:** el reporte de incidencias de F12 a Inventory (G6), descrito en §5.12. Mientras G6 confirma la ruta, el destino es el mock del perfil `mock` (§6). Pasar al real es solo configuración (`RETAIL_INVENTARIO_URL`).
+
+### 2.10. Eventos consumidos por RabbitMQ (v0.6.0)
+
+Detalle completo, reglas de duplicados y criterios en [`eventos-asincronos.md`](eventos-asincronos.md).
+
+| Productor | Exchange (topic) | Routing keys | Cola de Retail · DLQ | Variable |
+|---|---|---|---|---|
+| Ventas (G5) | `ventas.eventos` | `pedido.*` | `retail.eventos-pedido.q` · `retail.eventos-pedido.dlq` | `RETAIL_EVENTOS_VENTAS_URL` |
+| Seguridad (G7) | `seguridad.usuarios` | `usuario.*` | `retail.usuarios` · `retail.usuarios.dlq` | `RETAIL_EVENTOS_SEGURIDAD_URL` |
+
+Entrega al menos una vez: Retail deduplica por el id del evento (`ret_evento_recibido`), confirma el mensaje después de su transacción y manda a la DLQ lo que no puede leer. Con la variable vacía, el consumidor no arranca y el POS no cambia.
 
 ---
 
@@ -251,7 +265,7 @@ Notas:
 
 ### 4.2. Productos y Ofertas (G6)
 
-**URL base (v0.5.7):** `https://apim-g6-productos-chile.azure-api.net/api/v1`, a través del Azure API Management de G6 (desde el 27/11; antes `https://api-gateway.calmgrass-aec0b33c.chilecentral.azurecontainerapps.io/api/v1`, que ya no acepta tráfico externo). No pide clave de suscripción. Cada llamada lleva `Authorization: Bearer <JWT de servicio de G7>` con identidad `modulo-retail`, audiencia `api-productos` y el scope de la operación.
+**URL base (v0.6.0):** `https://api-gateway.calmgrass-aec0b33c.chilecentral.azurecontainerapps.io/api/v1`, el gateway de G6. Entre el 27/11 y el 29/11 se usó el Azure API Management de G6 (`apim-g6-productos-chile.azure-api.net`), que G6 retiró. No pide clave de suscripción. Cada llamada lleva `Authorization: Bearer <JWT de servicio de G7>` con identidad `modulo-retail`, audiencia `api-productos` y el scope de la operación.
 
 | Operación | Ruta oficial (Anexo C del reporte) | Estado |
 |---|---|---|
@@ -332,6 +346,10 @@ Devuelve el perfil operativo del usuario autenticado. La SPA lo llama justo desp
 #### `GET /api/v1/retail/health`
 Heartbeat de la contingencia (F10). **Sin autenticación.**
 - **200 OK:** `{ "estado": "UP", "timestamp": "2026-10-11T15:30:00Z" }`
+
+#### `GET /actuator/health` (v0.6.0)
+Health para el monitoreo y las alertas (`observabilidad.md`). **Sin autenticación.** Revisa la base de datos; los brokers de eventos no cuentan.
+- **200 OK:** `{ "status": "UP" }` · **503:** `{ "status": "DOWN" }`, sin detalles internos.
 
 ### 5.2. F2 — Catálogo y lector de código de barras
 
@@ -887,6 +905,14 @@ Todos los endpoints exigen el rol `VENDEDOR` o `SUPERVISOR`. Toman la tienda del
 | `GET /api/v1/retail/control/pickup-pendientes` | Pedidos pickup `LISTO_PARA_RECOJO` de la tienda (RF-30) | Bandeja pickup de Ventas G5 (§5.7) | APROBADO |
 | `GET /api/v1/retail/control/stock-critico` | Variantes agotadas o críticas en la tienda (RF-29) | Disponibilidad comercial de G6 (`AGOTADO` → `AGOTADO`, `STOCK_BAJO` → `CRITICO`) | APROBADO · sin cantidades (X-P0-03, ratificado por G6 el 26/11) |
 | `GET /api/v1/retail/control/campanas-vigentes` | Promociones vigentes del canal `RETAIL` (RF-31), en caché 15 min | `GET /promociones?canal=RETAIL` de G6, detrás de `CampanasPort` | APROBADO |
+| `GET /api/v1/retail/control/pedidos-anulados` | Pedidos del canal RETAIL que Ventas anuló en las últimas 24 h (v0.6.0) | Eventos `pedido.anulado` de G5 por RabbitMQ (§2.10) | APROBADO |
+
+#### `GET /api/v1/retail/control/pedidos-anulados`
+```json
+[ { "pedidoId": "PED-2026-00110", "motivo": "Pago rechazado por el banco", "anuladoEn": "2026-12-10T15:02:07Z", "recibidoEn": "2026-12-10T15:02:08Z" } ]
+```
+- Ordenados del más reciente al más antiguo; máximo 20. Lista vacía si no hubo anulaciones o si el consumidor de Ventas no está activo.
+- No depende de que G5 responda en ese momento: se lee de lo que llegó por la cola.
 
 #### `GET /api/v1/retail/control/resumen`
 ```json
@@ -1134,6 +1160,16 @@ Estados: **PROPUESTO** (redactado, falta aprobación) · **APROBADO** (se puede 
 ---
 
 ## 11. Cambios respecto de v0.4
+
+**v0.6.0 (10/12, Hito 6):**
+
+- **Productos (§2.8, §4.2):** vuelve el gateway directo de G6 como URL por defecto; G6 retiró su APIM el 29/11.
+- **API Management (§2.8):** Retail publica su propia API en Azure API Management (productos `retail-pos` y `retail-modulos`, clave, límite, CORS y métricas) y puede exigir la cabecera de pasarela.
+- **Asincronía (§2.10):** consumo de `pedido.*` de G5 y `usuario.*` de G7 por RabbitMQ, con duplicados y DLQ. Nuevo `GET /control/pedidos-anulados` (§5.11).
+- **Errores (§2.5):** `403 USUARIO_BLOQUEADO` y `403 PASARELA_REQUERIDA`.
+- **Seguridad:** se valida `iss` (y `aud` si se configura) del JWT de G7 (`seguridad.md`).
+- **Observabilidad:** `GET /actuator/health` público, sin detalles, además de `/api/v1/retail/health` (`observabilidad.md`).
+- **F5:** el ticket de regalo vence a los 7 días, como el cambio en mostrador de F9.
 
 **v0.5.10 (09/12, búsqueda por documento verificada con G5):**
 
