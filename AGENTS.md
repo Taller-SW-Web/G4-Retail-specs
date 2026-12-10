@@ -70,14 +70,17 @@ Este documento establece las directrices obligatorias para asistentes de IA (Ant
    - Operaciones críticas (aperturas de caja, registro de órdenes, cobros y cierres con arqueo) deben decorarse con `@Transactional`.
    - Validar entradas mediante Bean Validation (`@Valid`, `@NotNull`, `@NotBlank`, `@Positive`).
 4. **Formato Homogéneo de Excepciones:**
-   - Toda respuesta de error debe devolver la estructura canónica del proyecto:
+   - Toda respuesta de error usa `application/problem+json` (RFC 7807), según `specs/generales/api-contracts.md` §2.5:
      ```json
      {
-       "error": {
-         "codigo": "NOMBRE_DEL_ERROR",
-         "mensaje": "Descripción legible para el usuario o cliente",
-         "detalles": [ "Detalle opcional o campo inválido" ]
-       }
+       "type": "https://retail.g4/problemas/nombre-del-error",
+       "title": "Título legible",
+       "status": 422,
+       "code": "NOMBRE_DEL_ERROR",
+       "detail": "Descripción legible para el usuario o cliente",
+       "instance": "/api/v1/retail/ruta",
+       "errores": [ { "campo": "campo", "motivo": "Detalle opcional" } ],
+       "correlationId": "uuid"
      }
      ```
 

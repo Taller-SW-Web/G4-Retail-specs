@@ -54,7 +54,7 @@ G4-Retail-specs/
 ├── FUNCIONALIDADES-RF.md             Matriz maestra de trazabilidad (12 Funcionalidades y 34 RFs MoSCoW)
 ├── README.md                         Visión general y tabla índice de specs navegable
 ├── diseño/                           Modelo Entidad-Relación, diccionario de datos y schema DDL SQL
-├── assets/                           Diagramas de arquitectura C4, guía semanal y lineamientos de curso
+├── Arquitectura/                     Diagramas C4 (SVG) y su fuente generadora
 └── specs/                            FUENTE DE VERDAD: Especificaciones formales del sistema
     ├── generales/                    Overview, design system, contratos de API
     │   ├── overview.md

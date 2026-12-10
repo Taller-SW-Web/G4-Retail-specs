@@ -1,4 +1,4 @@
-"""Genera los SVG de contenedores (C4 nivel 2) y despliegue del Canal Retail (G4)."""
+"""Genera los SVG de contenedores (C4 nivel 2), despliegue y secuencia asíncrona del Canal Retail (G4)."""
 import sys
 from html import escape
 
@@ -99,49 +99,52 @@ def leyenda(s, x, y, items):
 
 
 def contenedores():
-    s = Svg(1840, 1180)
-    # Persona
-    s.persona(60, 150, 280, 120, "Personal de tienda", "[Persona]", ["Vendedor y supervisor", "en el mostrador"])
-    # Limite del sistema
-    s.limite(400, 360, 920, 560, "Canal Retail (G4)", "[Sistema: punto de venta en mostrador]")
-    s.caja(450, 440, 320, 150, AZUL_CONT, "Web App POS", "[Contenedor: React 19 + TypeScript + Vite]",
+    s = Svg(1900, 1260)
+    s.persona(60, 170, 280, 120, "Personal de tienda", "[Persona]", ["Vendedor y supervisor", "en el mostrador"])
+    s.limite(400, 330, 980, 640, "Canal Retail (G4)", "[Sistema: punto de venta en mostrador]")
+    s.caja(440, 400, 300, 150, AZUL_CONT, "Web App POS", "[Contenedor: React 19 + TypeScript + Vite]",
            ["SPA del mostrador: venta, cobro,", "caja, pickup, historial y cambios"])
-    s.caja(940, 440, 330, 150, AZUL_CONT, "ms-retail", "[Contenedor: Java 21 + Spring Boot 3.5]",
-           ["API REST /api/v1/retail/*", "Reglas de mostrador e integraciones"])
-    s.cilindro(940, 700, 330, 140, AZUL_CONT, "BD_Retail", "[Contenedor: PostgreSQL en Supabase]",
-               ["Turnos, ventas, comprobantes,", "personal de tienda (RET_*)"])
+    s.caja(800, 400, 260, 150, AZUL_CONT, "API Management", "[Contenedor: Azure APIM Consumption]",
+           ["Publica, asegura (clave),", "limita (300/min) y monitorea"])
+    s.caja(1110, 400, 250, 150, AZUL_CONT, "ms-retail", "[Contenedor: Spring Boot 3.5]",
+           ["API REST /api/v1/retail/*", "outbox y consumidores AMQP"])
+    s.cilindro(1110, 690, 250, 140, AZUL_CONT, "BD_Retail", "[PostgreSQL en Supabase]",
+               ["RET_* · outbox ·", "eventos recibidos"])
+    s.caja(440, 690, 300, 130, "#6c8ebf", "Almacenamiento local", "[IndexedDB del navegador]",
+           ["Cola de ventas offline (F10)"])
     # Externos
-    s.caja(560, 110, 380, 130, GRIS_EXT, "Seguridad y Usuarios (G7)", "[Sistema externo · Render]",
-           ["Login con MFA, emite JWT (RS256),", "JWKS y tokens de servicio"])
-    s.caja(1450, 440, 340, 150, GRIS_EXT, "Ventas y Postventa (G5)", "[Sistema externo · Render]",
-           ["Dueño del pedido y su estado;", "bandeja pickup y entrega"])
-    s.caja(1450, 140, 340, 130, "#f2f2f2", "Productos y Ofertas (G6)", "[Sistema externo · simulado]",
-           ["Catálogo y precios: en el Hito 4", "se usa el mock interno de ms-retail"],
-           dashed=True, stroke="#777", tcolor="#333")
-    s.caja(450, 1010, 320, 110, GRIS_EXT, "Impresora de tickets", "[Hardware de mostrador]",
-           ["Boleta / ticket térmico"])
-
+    s.caja(560, 90, 380, 130, GRIS_EXT, "Seguridad y Usuarios (G7)", "[Sistema externo]",
+           ["Login con MFA, JWT RS256, JWKS;", "publica seguridad.usuarios"])
+    s.caja(1500, 330, 360, 150, GRIS_EXT, "Ventas y Postventa (G5)", "[Sistema externo · gateway]",
+           ["Pedidos, pickup, cambios;", "publica ventas.eventos"])
+    s.caja(1500, 110, 360, 130, GRIS_EXT, "Productos e Inventario (G6)", "[Sistema externo · Azure]",
+           ["Catálogo, precios, stock,", "promociones e incidencias"])
+    s.caja(1500, 590, 360, 130, "#7f6aa8", "Brokers RabbitMQ", "[CloudAMQP · de G5 y de G7]",
+           ["ventas.eventos → retail.eventos-pedido.q", "seguridad.usuarios → retail.usuarios"])
+    s.caja(1500, 820, 360, 130, "#5b8c5a", "Grafana Cloud", "[Observabilidad]",
+           ["Métricas, trazas y logs (OTLP);", "dashboard y alertas"])
     # Relaciones
-    s.flecha([(300, 270), (500, 440)], ["Usa el POS en el navegador", "[HTTPS]"], pos=(330, 395))
-    s.flecha([(560, 440), (640, 240)], ["Inicia sesión con MFA", "y obtiene el JWT", "[HTTPS / REST]"], pos=(660, 320))
-    s.flecha([(770, 515), (940, 515)], ["Consume la API con JWT", "[HTTPS / REST · JSON]"], pos=(855, 470), ancho=170)
-    s.flecha([(1040, 440), (860, 240)],
-             ["Valida el JWT con JWKS (RS256)", "y pide token de servicio", "client_credentials (audience api-ventas)",
-              "[HTTPS]"], pos=(990, 320))
-    s.flecha([(1270, 515), (1450, 515)],
-             ["Crea pedidos IN_STORE (F4/F5)", "Bandeja y entrega pickup (F7)", "Bearer G7 · Idempotency-Key",
-              "[HTTPS / REST]"], pos=(1360, 615))
-    s.flecha([(1230, 440), (1450, 230)], ["Lecturas de catálogo", "[simulado: perfil mock]"], pos=(1335, 330),
-             dashed=True)
-    s.flecha([(1105, 590), (1105, 700)], ["Lee y escribe", "[JDBC sobre TLS]"], pos=(1185, 645))
-    s.flecha([(700, 590), (700, 1010)], ["Imprime el ticket", "[diálogo de impresión]"], pos=(700, 960))
-
-    leyenda(s, 1490, 760, [(AZUL_PERSONA, "Persona", False), (AZUL_CONT, "Contenedor del Canal Retail", False),
-                           (GRIS_EXT, "Sistema externo en vivo", False), ("#f2f2f2", "Sistema externo simulado", True)])
-    s.text(1490, 1000, ["G2 Despacho no se integra con Retail:", "el retiro en tienda se resuelve con G5",
-                        "(contrato §4.4)."], 13, "#555", anchor="start")
+    s.flecha([(300, 290), (480, 400)], ["Usa el POS", "[HTTPS]"], pos=(360, 350))
+    s.flecha([(560, 400), (650, 220)], ["Inicia sesión (MFA)", "[HTTPS / REST]"], pos=(560, 300))
+    s.flecha([(740, 475), (800, 475)], [], )
+    s.text(770, 590, ["JWT + clave", "de suscripción"], 12, "#222")
+    s.flecha([(1060, 475), (1110, 475)], [])
+    s.text(1085, 590, ["X-Retail-", "Pasarela"], 12, "#222")
+    s.flecha([(1230, 400), (860, 220)], ["Valida JWT con JWKS", "token de servicio", "[HTTPS]"], pos=(1080, 300))
+    s.flecha([(1360, 430), (1500, 400)], ["Pedidos, pickup, cambios", "[REST · Idempotency-Key]"], pos=(1430, 445), ancho=190)
+    s.flecha([(1360, 410), (1500, 190)], ["Catálogo, stock, precios", "incidencias (outbox)", "[REST]"], pos=(1420, 260), ancho=180)
+    s.flecha([(1500, 655), (1360, 520)], ["Eventos [AMQP]", "ack · reintentos · DLQ"], pos=(1440, 560), ancho=170)
+    s.flecha([(1235, 550), (1235, 690)], ["JDBC / TLS"], pos=(1300, 620))
+    s.flecha([(590, 550), (590, 690)], ["Guarda ventas sin red"], pos=(660, 620), ancho=160)
+    s.flecha([(1360, 520), (1500, 885)], ["OTLP (agente OpenTelemetry)"], pos=(1430, 800), dashed=True, ancho=200)
+    leyenda(s, 60, 1010, [(AZUL_PERSONA, "Persona", False), (AZUL_CONT, "Contenedor del Canal Retail", False),
+                          (GRIS_EXT, "Sistema de otro grupo", False), ("#7f6aa8", "Mensajería asíncrona", False)])
+    s.text(420, 1050, ["Síncrono: REST/HTTPS con JWT de G7, timeouts y reintentos.",
+                       "Asíncrono saliente: outbox transaccional (incidencias a G6).",
+                       "Asíncrono entrante: RabbitMQ, al menos una vez, sin duplicados (id del evento)."],
+           14, "#333", anchor="start", lh=22)
     return s.render("Diagrama de Contenedores (C4 · nivel 2) — Canal Retail (G4)",
-                    "Hito 4 · Semana 11 · conexiones reales con Ventas (G5) y Seguridad (G7)")
+                    "Hito 6 · Semana 15 · APIM, eventos RabbitMQ de G5 y G7, outbox y observabilidad")
 
 
 def nodo(s, x, y, w, h, titulo, estereotipo, fill, borde="#1f4e79"):
@@ -162,55 +165,94 @@ def artefacto(s, x, y, w, h, lineas, fill="#ffffff"):
 
 
 def despliegue():
-    s = Svg(1840, 1260)
-    # Navegador
-    nodo(s, 620, 110, 520, 200, "PC del mostrador · Navegador", "dispositivo", "#e3f0fb")
-    artefacto(s, 690, 200, 380, 90, ["SPA React (bundle JS)", "descargada de Vercel", "VITE_API_URL → backend en Railway"])
-    # Vercel
-    nodo(s, 60, 420, 420, 220, "Vercel", "nube · CDN", "#e8f5e9", "#2e7d32")
-    artefacto(s, 100, 520, 340, 96, ["G4-Retail-frontend", "build estático de Vite", "vercel.json: rutas SPA"])
-    # Railway
-    nodo(s, 620, 420, 560, 360, "Railway", "nube · contenedor Docker", "#fff4e0", "#b26a00")
-    artefacto(s, 660, 520, 480, 110, ["ms-retail.jar", "Spring Boot 3.5 · Java 21 (eclipse-temurin)",
-                                       "SPRING_PROFILES_ACTIVE=supabase,mock",
-                                       "healthcheck /api/v1/retail/health"])
-    artefacto(s, 660, 650, 480, 104, ["Variables de entorno", "SUPABASE_DB_URL · SUPABASE_DB_USER/PASSWORD",
-                                       "G7_CLIENT_SECRET (token de servicio)",
-                                       "RETAIL_VENTAS_URL · RETAIL_SEGURIDAD_JWKS_URI"], fill="#fffdf6")
-    # Supabase
-    nodo(s, 620, 920, 560, 220, "Supabase", "nube · PostgreSQL gestionado", "#ede7f6", "#4527a0")
-    artefacto(s, 660, 1020, 480, 96, ["Base de datos Retail", "PostgreSQL · tablas RET_*",
-                                       "turnos, ventas, comprobantes, personal"])
-    # Render (otros grupos)
-    nodo(s, 1300, 260, 480, 560, "Render · otros módulos", "nube · servicios de otros grupos", "#eceff1", "#455a64")
-    artefacto(s, 1340, 370, 400, 110, ["Seguridad (G7)", "g7-auth-service.onrender.com",
-                                        "/auth/login · /auth/token", "/.well-known/jwks.json"])
-    artefacto(s, 1340, 520, 400, 110, ["Ventas y Postventa (G5)", "g5-servicio-ventas.onrender.com",
-                                        "POST /pedidos · GET /pedidos/pickup",
-                                        "POST /pedidos/{id}/entrega-pickup"])
-    artefacto(s, 1340, 670, 400, 110, ["Productos y Ofertas (G6)", "no se consume en el Hito 4:",
-                                        "ms-retail usa su mock interno",
-                                        "(perfil mock)"], fill="#f7f7f7")
-    # GitHub
-    nodo(s, 60, 800, 420, 200, "GitHub", "repositorios + CI", "#f3f3f3", "#333")
-    artefacto(s, 100, 900, 340, 80, ["GitHub Actions", "compila, prueba y empaqueta", "en cada push / PR"])
-
-    # Relaciones
-    s.flecha([(760, 310), (380, 420)], ["Descarga la SPA", "[HTTPS]"], pos=(560, 360), dashed=True)
-    s.flecha([(880, 310), (880, 420)], ["API /api/v1/retail/* con JWT", "[HTTPS / REST]"], pos=(980, 365))
-    s.flecha([(1140, 200), (1540, 200), (1540, 370)], ["Login con MFA", "[HTTPS / REST]"], pos=(1340, 200))
-    s.flecha([(1194, 560), (1340, 425)], ["JWKS (RS256) y", "token de servicio", "[HTTPS]"], pos=(1255, 470))
-    s.flecha([(1194, 600), (1340, 575)], ["Pedidos y pickup", "Bearer G7", "[HTTPS / REST]"], pos=(1268, 610))
-    s.flecha([(900, 780), (900, 920)], ["JDBC sobre TLS", "[puerto 5432 / pooler]"], pos=(1000, 850))
-    s.flecha([(270, 800), (270, 640)], ["Despliegue continuo", "desde GitHub"], pos=(270, 720), dashed=True)
-    s.flecha([(480, 860), (620, 700)], ["Despliegue continuo", "desde GitHub"], pos=(545, 790), dashed=True)
-
+    s = Svg(1900, 1300)
+    nodo(s, 620, 100, 560, 190, "PC del mostrador · Navegador", "dispositivo", "#e3f0fb")
+    artefacto(s, 680, 185, 440, 90, ["SPA React + IndexedDB", "CSP, HSTS (cabeceras de Vercel)",
+                                      "VITE_API_URL → gateway del APIM"])
+    nodo(s, 60, 380, 420, 200, "Vercel", "nube · CDN", "#e8f5e9", "#2e7d32")
+    artefacto(s, 100, 470, 340, 90, ["G4-Retail-frontend", "build estático de Vite", "vercel.json: rutas y cabeceras"])
+    nodo(s, 620, 360, 560, 170, "Azure API Management", "nube · Consumption", "#e3f2fd", "#0d47a1")
+    artefacto(s, 660, 440, 480, 76, ["API retail · productos retail-pos y retail-modulos",
+                                      "clave de suscripción · rate-limit 300/min"])
+    nodo(s, 620, 600, 560, 330, "Railway", "nube · contenedor Docker", "#fff4e0", "#b26a00")
+    artefacto(s, 660, 690, 480, 110, ["ms-retail.jar + agente OpenTelemetry", "Spring Boot 3.5 · Java 21",
+                                       "/actuator/health · métricas Micrometer",
+                                       "consumidores AMQP (apagados sin URL)"])
+    artefacto(s, 660, 815, 480, 96, ["Variables de entorno (secretos)", "SUPABASE_* · G7_CLIENT_SECRET · OTEL_*",
+                                      "RETAIL_EVENTOS_*_URL · RETAIL_PASARELA_SECRETO"], fill="#fffdf6")
+    nodo(s, 620, 1010, 560, 200, "Supabase", "nube · PostgreSQL gestionado", "#ede7f6", "#4527a0")
+    artefacto(s, 660, 1100, 480, 90, ["Base de datos Retail", "RET_* · RET_OUTBOX_EVENTO",
+                                       "RET_EVENTO_RECIBIDO · RET_ACCESO_USUARIO"])
+    nodo(s, 1320, 120, 520, 640, "Otros módulos", "nube · servicios de otros grupos", "#eceff1", "#455a64")
+    artefacto(s, 1360, 210, 440, 100, ["Seguridad (G7) · Render", "/auth/login · /auth/token", "/.well-known/jwks.json"])
+    artefacto(s, 1360, 330, 440, 100, ["Ventas y Postventa (G5) · gateway", "pedidos · pickup · cambios",
+                                        "historial · búsqueda por documento"])
+    artefacto(s, 1360, 450, 440, 100, ["Productos e Inventario (G6)", "gateway en Azure Container Apps",
+                                        "catálogo · stock · promociones · incidencias"])
+    artefacto(s, 1360, 570, 440, 110, ["CloudAMQP (brokers de G5 y G7)", "ventas.eventos · seguridad.usuarios",
+                                        "colas retail.* con DLQ"], fill="#f3eefb")
+    nodo(s, 1320, 840, 520, 180, "Grafana Cloud", "nube · observabilidad", "#eef7ee", "#2e7d32")
+    artefacto(s, 1360, 925, 440, 76, ["Prometheus · Tempo · Loki", "dashboard Retail POS y 4 alertas"])
+    nodo(s, 60, 760, 420, 220, "GitHub", "repositorios + CI/CD", "#f3f3f3", "#333")
+    artefacto(s, 100, 850, 340, 100, ["GitHub Actions", "pruebas · CodeQL · Trivy · Gitleaks",
+                                       "SonarCloud · ZAP · despliegue"])
+    s.flecha([(760, 290), (380, 380)], ["Descarga la SPA", "[HTTPS]"], pos=(560, 330), dashed=True)
+    s.flecha([(900, 290), (900, 360)], ["API con JWT y clave", "[HTTPS]"], pos=(1010, 325))
+    s.flecha([(900, 530), (900, 600)], ["X-Retail-Pasarela", "[HTTPS]"], pos=(1010, 565))
+    s.flecha([(1180, 200), (1360, 250)], ["Login (MFA)"], pos=(1270, 210))
+    s.flecha([(1194, 720), (1360, 400)], ["REST con Bearer G7", "[HTTPS]"], pos=(1260, 520))
+    s.flecha([(1360, 640), (1194, 760)], ["AMQPS"], pos=(1280, 700))
+    s.flecha([(1194, 800), (1360, 940)], ["OTLP"], pos=(1270, 870), dashed=True)
+    s.flecha([(900, 930), (900, 1010)], ["JDBC / TLS"], pos=(990, 970))
+    s.flecha([(270, 760), (270, 580)], ["Despliegue continuo"], pos=(270, 670), dashed=True)
+    s.flecha([(480, 860), (620, 760)], ["Despliegue continuo"], pos=(540, 800), dashed=True)
     return s.render("Diagrama de Despliegue — Canal Retail (G4)",
-                    "Hito 4 · Semana 11 · Vercel (SPA) · Railway (Spring Boot) · Supabase (PostgreSQL) · G5/G7 en Render")
+                    "Hito 6 · Vercel · Azure APIM · Railway · Supabase · CloudAMQP · Grafana Cloud")
+
+
+def secuencia_asincrona():
+    s = Svg(1700, 1160)
+    actores = [("Ventas (G5)", 140), ("RabbitMQ", 420), ("ms-retail", 720), ("BD_Retail", 1000),
+               ("Seguridad (G7)", 1280), ("POS", 1540)]
+    for nombre, x in actores:
+        s.add(f'<rect x="{x - 105}" y="100" width="210" height="50" rx="8" fill="{AZUL_CONT}"/>')
+        s.text(x, 131, [nombre], 16, "#fff", "bold")
+        s.add(f'<line x1="{x}" y1="150" x2="{x}" y2="1080" stroke="#999" stroke-dasharray="6 5"/>')
+    y = [190]
+
+    def paso(x1, x2, texto, dashed=False):
+        s.flecha([(x1, y[0]), (x2, y[0])], [texto], pos=((x1 + x2) / 2, y[0] - 16), dashed=dashed,
+                 ancho=len(texto) * 6.9 + 18)
+        y[0] += 62
+
+    def nota(texto):
+        s.add(f'<rect x="300" y="{y[0] - 22}" width="1100" height="34" rx="6" fill="#fff8e1" stroke="#e0c46c"/>')
+        s.text(850, y[0], [texto], 13.5, "#5d4a00")
+        y[0] += 52
+
+    nota("1 · Pedido anulado en Ventas (G5) — publicación asíncrona, sin llamada directa a Retail")
+    paso(140, 420, "publica pedido.anulado (idEvento, pedidoId, datos.canal=RETAIL)")
+    paso(420, 720, "entrega en retail.eventos-pedido.q (al menos una vez)")
+    paso(720, 1000, "¿existe VENTAS:idEvento? → no: guarda PROCESADO (misma transacción)")
+    paso(720, 420, "ACK después de confirmar la transacción", dashed=True)
+    paso(420, 720, "reentrega del mismo evento")
+    paso(720, 1000, "ya existe → se descarta como duplicado")
+    paso(1540, 720, "GET /control/pedidos-anulados (torre de control F11)")
+    paso(720, 1540, "200 [{pedidoId, motivo, anuladoEn}]", dashed=True)
+    nota("2 · Vendedor bloqueado en Seguridad (G7) — corta el acceso aunque su JWT siga vigente")
+    paso(1280, 420, "publica usuario.bloqueado (eventoId, usuarioId, fecha, datos.hasta)")
+    paso(420, 720, "entrega en retail.usuarios")
+    paso(720, 1000, "RET_ACCESO_USUARIO: bloqueado hasta 'hasta' (descarta eventos más viejos)")
+    paso(1540, 720, "cualquier petición con el JWT del vendedor")
+    paso(720, 1540, "403 USUARIO_BLOQUEADO (problem+json)", dashed=True)
+    nota("Mensaje ilegible: 3 intentos con espera creciente y luego a la DLQ; la cola sigue procesando")
+    return s.render("Secuencia asíncrona — eventos de G5 y G7 por RabbitMQ",
+                    "Hito 6 · specs/generales/eventos-asincronos.md · contrato v0.6.0 §2.10")
 
 
 if __name__ == "__main__":
     salida = sys.argv[1]
     open(f"{salida}/Modelo-Contenedor.svg", "w", encoding="utf-8").write(contenedores())
     open(f"{salida}/Modelo-Despliegue.svg", "w", encoding="utf-8").write(despliegue())
+    open(f"{salida}/Secuencia-Eventos-Asincronos.svg", "w", encoding="utf-8").write(secuencia_asincrona())
     print("ok")
