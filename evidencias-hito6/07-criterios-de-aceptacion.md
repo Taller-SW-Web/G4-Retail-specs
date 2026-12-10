@@ -31,4 +31,4 @@ demuestra (backend: `@DisplayName` de JUnit; frontend: `it(...)` de Vitest y `e2
 | F09 | Movimientos de inventario del cambio | Prueba del puerto de inventario |
 | F10 | Al volver la red se sincroniza sin intervención | Probada la sincronización; falta probar que se dispara sola |
 | F10 | Reintento sin duplicar por UUID | Prueba de idempotencia en el envío de contingencia |
-| F12 | CA-RF34-02: el acta reporta el ajuste a G6 | El acta no se envía a G6 (decisión del contrato §5.12) |
+| F12 | CA-RF34-02: el acta reporta el ajuste a G6 | Ya no aplica: el ajuste de discrepancia está prohibido para Retail (G4-P0-05, tarea B6). Conviene tachar el criterio |
