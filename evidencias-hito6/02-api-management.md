@@ -11,7 +11,23 @@ Decisión: `Arquitectura/adr/ADR-001-api-management-propio.md`. Infraestructura:
 
 En el POS, `VITE_APIM_KEY` envía la clave solo al backend de Retail (prueba `http.apim.test.ts`).
 
+## Resultado en Azure (10/12/2026)
+
+- Servicio `g4-retail-apim` (Consumption) en `centralus`, gateway `https://g4-retail-apim.azure-api.net`.
+  Azure for Students solo permite `chilecentral`, `canadacentral`, `westus`, `mexicocentral` y `centralus`;
+  el primer intento en `eastus2` fue rechazado por la política `RequestDisallowedByAzure`.
+- `probar-apim.py` desde Cloud Shell (`capturas/apim-401-200-401.png`):
+  1. sin clave de suscripción → **401**;
+  2. con clave, `/health` → **200**;
+  3. con clave y sin JWT → **401** (lo rechaza el backend).
+- `probar-apim.py --limite` (`capturas/apim-limite-429.png`): primera **429** en la petición 272, con
+  `Retry-After: 12`. Llega antes de la 301 porque las peticiones de la prueba anterior cuentan en la misma ventana de 60 s.
+- CORS: desde `https://g4-retail-frontend-gamma.vercel.app` el navegador lee las respuestas del APIM
+  (preflight aceptado por la política `<cors>`).
+
 ## Pendiente (Mihael)
-- [ ] Crear el recurso con `desplegar.sh` en Cloud Shell.
-- [ ] Salida de `probar-apim.py` con y sin `--limite`.
+- [x] Crear el recurso con `desplegar.sh` en Cloud Shell.
+- [x] Salida de `probar-apim.py` con y sin `--limite`.
+- [ ] Poner `VITE_API_URL` y `VITE_APIM_KEY` en Vercel y redesplegar (la clave no se copia al chat).
+- [ ] Con el POS funcionando por el APIM, `RETAIL_PASARELA_SECRETO` en Railway.
 - [ ] Capturas del portal: API, productos, suscripciones, política y Analytics.
