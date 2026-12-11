@@ -24,6 +24,23 @@ evento desordenado, cambio de roles, baja y reactivación.
 `G4-Retail-backend/scripts/eventos/publicar-prueba.py` publica eventos de G5 o G7 en cualquier RabbitMQ.
 Se probó contra RabbitMQ 3.13 en Docker: el evento se enruta a la cola de Retail (`enrutado=True`).
 
+## Prueba en producción con un broker propio (11/12, 08:10 UTC)
+G5 y G7 no publican todavía en un broker, así que Retail levantó su propio RabbitMQ 4.4 en Railway
+(mismo proyecto, red privada `rabbitmq.railway.internal`). El backend lo usa con
+`RETAIL_EVENTOS_VENTAS_URL` y `RETAIL_EVENTOS_SEGURIDAD_URL`, que son referencias de Railway a la URL
+privada del broker (la clave no se copia a ningún lado). Los exchanges `ventas.eventos` y
+`seguridad.usuarios` (topic, durables) se crearon en el panel; las colas, las DLQ y los bindings los
+declara el backend al arrancar.
+
+| Paso | Resultado |
+|---|---|
+| Arranque (backend 0.2.6) | `Eventos de ventas: escuchando retail.eventos-pedido.q (exchange ventas.eventos, binding pedido.*)` y lo mismo para `retail.usuarios` |
+| `pedido.anulado` publicado desde el panel, `idEvento` a68b6c04-f637-4b78-b3c4-295a3a288717 | 08:10:22 `Evento de Ventas procesado: pedido.anulado pedido=PED-2026-DEMO-RMQ1` |
+| El mismo evento otra vez | 08:10:49 `Evento de Ventas duplicado: pedido.anulado a68b6c04-…`: no se procesa dos veces |
+
+Un primer envío a las 08:09 salió «published, but not routed»: llegó mientras el backend reiniciaba y
+aún no había creado el binding. Es lo esperado; con G5 la cola existirá antes de que publiquen.
+
 ## Integraciones síncronas vigentes
 - G5: pedidos, pickup, historial, búsqueda por documento y cambios (con `Idempotency-Key`).
 - G6: catálogo, precios, stock, promociones e incidencias, por su APIM (`apim-g6-productos-chile`), que volvió a responder; el gateway directo queda de respaldo.
@@ -51,7 +68,6 @@ durante la consulta del turno, y el cierre de caja decía que no había turno al
 ## Pendiente
 - [x] F8 cierre de caja en producción (arriba). F9 también está probado.
 - [x] `CAMB-2026-000001` (anterior al arreglo de G5): G5 lo rechaza con 400 `FECHA_VENTA_FUERA_DE_RANGO` porque su `fechaVenta` tiene más de 72 h. Desde la versión 0.2.2 queda `RECHAZADO` y no se reintenta (10/12, 22:21).
-- [ ] En F12, una incidencia que G6 rechaza sigue mostrándose «Pendiente de Inventario» en el POS. Queda como siguiente paso (`RECHAZADA_INVENTARIO`, spec F12 §4), fuera del Hito 6.
-- [ ] G5 y G7: credenciales de sus brokers (`assets/COORDINACION-G5.md` y `-G7.md`).
-- [ ] Captura del log `Eventos de ventas: escuchando ...` en Railway y de un evento real procesado.
+- [x] En F12, una incidencia que G6 rechaza queda `RECHAZADA_INVENTARIO` y el POS la muestra «Rechazada por Inventario» con el motivo (spec F12 §4, CA-RF33-05; backend 0.2.6).
+- [x] Broker en producción: RabbitMQ propio en Railway; evento procesado y duplicado descartado (arriba). G5 y G7 aún no publican en un broker.
 - [ ] Demo en vivo: G7 bloquea la cuenta de prueba → el POS responde 403.
