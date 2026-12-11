@@ -237,6 +237,8 @@ Entrega al menos una vez: Retail deduplica por el id del evento (`ret_evento_rec
 
 ### 4.1. Seguridad y Usuarios (G7)
 
+**URL base por el APIM de G7 (10/12):** `https://g7-seguridad-apim.azure-api.net/seguridad/v1`, que reemplaza `https://g7-auth-service.onrender.com/api/v1`. Por el APIM se piden el JWKS (`/auth/.well-known/jwks.json`) y el token de servicio (`/auth/token`). Cada llamada lleva el encabezado `Ocp-Apim-Subscription-Key` con la clave de `modulo-retail`; sin clave, el APIM responde `401`. La clave va solo en la variable `G7_APIM_KEY` de Railway, y `ms-retail` la envía únicamente a hosts `*.azure-api.net`. El emisor (`iss`) de los tokens no cambia: sigue siendo `https://g7-auth-service.onrender.com/api/v1/auth`. Las rutas `/usuarios/*` todavía no están en el APIM (responde `404`), así que F3 sigue llamando a Render.
+
 | Operación | Ruta oficial | Quién llama | Estado |
 |---|---|---|---|
 | Descubrimiento OpenID | `GET /api/v1/auth/.well-known/openid-configuration` | `ms-retail` | ✅ |
