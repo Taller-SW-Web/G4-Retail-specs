@@ -26,10 +26,26 @@ Se probó contra RabbitMQ 3.13 en Docker: el evento se enruta a la cola de Retai
 
 ## Integraciones síncronas vigentes
 - G5: pedidos, pickup, historial, búsqueda por documento y cambios (con `Idempotency-Key`).
-- G6: catálogo, precios, stock, promociones e incidencias, por su gateway directo desde el 29/11.
+- G6: catálogo, precios, stock, promociones e incidencias, por su APIM (`apim-g6-productos-chile`), que volvió a responder; el gateway directo queda de respaldo.
 - G7: login con MFA, JWKS y token de servicio `client_credentials`.
 
+## Pruebas en producción con los otros módulos (10/12/2026, POS en Vercel con la cuenta VEN-002)
+
+| Flujo | Con | Resultado |
+| --- | --- | --- |
+| F2–F5 venta en efectivo con promoción automática de G6 | G5, G6 | `PED-2026-00152`, boleta `B001-00000014`, total S/ 67.92 |
+| F5 venta con tarjeta y ticket de regalo | G5, G6 | `PED-2026-00153`, boleta `B001-00000015` (correlativo siguiente); el ticket de cambio no muestra importes |
+| F7 retiro en tienda | G5 | Un DNI distinto al del titular queda bloqueado. Con el DNI del titular: `PED-2026-PICKUP01` entregado, constancia `CONST-PED-2026-PICKUP01`; quedan 2 en la bandeja |
+| F11 torre de control | G5, G6 | 82 alertas de stock, 3 pickups del día y la campaña «Activate con Inka Army» vigente |
+| F12 incidencia con stock | G6 | `PUM-703441-04-BLA-L` pasó de `PENDIENTE_REPORTE` a `EN_CUARENTENA` en segundos |
+| F12 incidencia sin stock | G6 | G6 responde 409 `STOCK_INSUFICIENTE`; el outbox la deja `FALLIDO` sin reintentar (rechazo definitivo) |
+
+Hallazgos que se corrigieron el mismo día (frontend 0.4.2 y 0.4.3): al cargar el POS se pedía abrir caja
+durante la consulta del turno, y el cierre de caja decía que no había turno al recargar la página.
+
 ## Pendiente
+- [ ] F8 cierre de caja y F9 cambio (G5 debe corregir el 500) en producción.
+- [ ] En F12, una incidencia que G6 rechaza sigue mostrándose «Pendiente de Inventario» en el POS.
 - [ ] G5 y G7: credenciales de sus brokers (`assets/COORDINACION-G5.md` y `-G7.md`).
 - [ ] Captura del log `Eventos de ventas: escuchando ...` en Railway y de un evento real procesado.
 - [ ] Demo en vivo: G7 bloquea la cuenta de prueba → el POS responde 403.
