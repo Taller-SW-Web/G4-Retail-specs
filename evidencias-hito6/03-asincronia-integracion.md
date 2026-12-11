@@ -43,6 +43,7 @@ Se probó contra RabbitMQ 3.13 en Docker: el evento se enruta a la cola de Retai
 | F9 cambio de mayor valor (20:45) | G5, G6 | `CAMB-2026-000002`: devuelve `ADI-ENT22-AZU-M` (crédito S/ 67.92), se lleva 2 × `ADI-HT5027-NEG-S` (S/ 120), cobra S/ 52.08 en efectivo, boleta `B001-00000018`. G5 acepta el pedido `CREDITO_CAMBIO` con 201 y devuelve `PED-2026-00157`. `correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a` |
 | F8 cierre de caja con arqueo ciego (23:07) | — | Turno de `POS-01`: esperado S/ 1,689.02, declarado S/ 1,689.00. Faltante de S/ 0.02 por redondeo (no hay monedas menores a S/ 0.10); la sesión queda `OBSERVADA` para el supervisor. Captura: `capturas/f8-reporte-z-2026-12-10.jpg` |
 | Token de servicio por el APIM de G7 (23:09) | G7 | Versión 0.2.3: `POST /seguridad/v1/auth/token` en `g7-seguridad-apim.azure-api.net` responde 200 con la clave de suscripción |
+| F3 cliente con Seguridad real (11/12, 00:48) | G7 | Producción pasa de `memoria` a `RETAIL_CLIENTES_MODO=g7`. Al buscar el DNI ficticio `70990011`, `POST /api/v1/usuarios/busqueda-documento` de G7 en Render responde 500 sin cuerpo de error, y el POS muestra 503 `SEGURIDAD_NO_DISPONIBLE`. Sin el 404 no se abre el alta. `correlationId` `1a5a2cec-afbf-459d-95ab-eb44528e1747`. Reportado a G7 en su issue #37 |
 
 Hallazgos que se corrigieron el mismo día (frontend 0.4.2 y 0.4.3): al cargar el POS se pedía abrir caja
 durante la consulta del turno, y el cierre de caja decía que no había turno al recargar la página.
