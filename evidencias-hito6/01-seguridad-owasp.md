@@ -23,6 +23,6 @@ Ver `specs/generales/seguridad.md` §5: token en `localStorage` (mitigado por la
 
 ## Capturas pendientes (producción)
 - [ ] ZAP baseline contra Vercel: antes (informe del Hito 5) y después (tras desplegar `vercel.json`).
-- [ ] securityheaders.com del POS: antes F, después A.
-- [ ] Respuesta 401 de un token con emisor ajeno contra Railway (después de definir `RETAIL_SEGURIDAD_ISSUER`).
-- [ ] Panel de CodeQL con las alertas de log injection cerradas.
+- [ ] securityheaders.com del POS: antes F, después A. Las cabeceras ya están en producción (revisado con `curl -I` el 11/12): `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. Falta la captura del sitio, que bloquea las consultas automáticas.
+- [x] Respuesta 401 de un token con emisor ajeno contra Railway: con `RETAIL_SEGURIDAD_ISSUER` activo (10/12), el token real pasa (200) y uno alterado responde 401.
+- [x] CodeQL sin alertas abiertas (11/12): la última `java/log-injection` (`PedidosVentasHttp.java:75`) se corrigió en la versión 0.2.5 con su prueba, y `java/spring-disabled-csrf-protection` se cerró como falso positivo justificado (API sin cookies ni sesión).
