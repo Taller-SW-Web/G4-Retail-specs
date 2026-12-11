@@ -1024,7 +1024,7 @@ X-Correlation-Id: <uuid>
 - La resolución (rehabilitar, merma, faltante o traslado al almacén central) la registra Inventory con `POST /inventario/incidencias/{incidenciaId}/resolver`.
 
 #### `GET /api/v1/retail/inventario/cuarentena`
-- **200 OK:** lista de `incidenciaId`, `sku`, `nombreProducto`, `tipoFalla`, `fechaReporte` y `estado` de la tienda del perfil. **Propuesta H6:** `estado` puede ser `RECHAZADA_INVENTARIO`, y se agrega `motivoRechazo` (código de G6, `null` en los demás estados).
+- **200 OK:** lista de `incidenciaId`, `sku`, `nombreProducto`, `tipoFalla`, `fechaReporte` y `estado` de la tienda del perfil. **Siguiente paso (fuera del Hito 6, no implementado):** `estado` podrá ser `RECHAZADA_INVENTARIO`, y se agrega `motivoRechazo` (código de G6, `null` en los demás estados).
 - La misma cuarentena activa marca `enCuarentena` en el catálogo y el lector (§5.2) y bloquea el SKU en `POST /carritos/calcular` (§5.4) y en el cambio (§5.9) con `422 SKU_EN_CUARENTENA`.
 
 #### `POST /api/v1/retail/inventario/actas-merma`
