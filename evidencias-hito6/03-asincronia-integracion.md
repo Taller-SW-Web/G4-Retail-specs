@@ -51,7 +51,7 @@ durante la consulta del turno, y el cierre de caja decía que no había turno al
 ## Pendiente
 - [x] F8 cierre de caja en producción (arriba). F9 también está probado.
 - [x] `CAMB-2026-000001` (anterior al arreglo de G5): G5 lo rechaza con 400 `FECHA_VENTA_FUERA_DE_RANGO` porque su `fechaVenta` tiene más de 72 h. Desde la versión 0.2.2 queda `RECHAZADO` y no se reintenta (10/12, 22:21).
-- [ ] En F12, una incidencia que G6 rechaza sigue mostrándose «Pendiente de Inventario» en el POS. Queda como siguiente paso (`RECHAZADA_INVENTARIO`, spec F12 §4), fuera del Hito 6.
+- [x] En F12, una incidencia que G6 rechaza queda `RECHAZADA_INVENTARIO` y el POS la muestra «Rechazada por Inventario» con el motivo (spec F12 §4, CA-RF33-05; backend 0.2.6).
 - [ ] G5 y G7: credenciales de sus brokers (`assets/COORDINACION-G5.md` y `-G7.md`).
 - [ ] Captura del log `Eventos de ventas: escuchando ...` en Railway y de un evento real procesado.
 - [ ] Demo en vivo: G7 bloquea la cuenta de prueba → el POS responde 403.
