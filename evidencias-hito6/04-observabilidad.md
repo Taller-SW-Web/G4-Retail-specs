@@ -27,7 +27,24 @@ Guía y artefactos: `G4-Retail-backend/infra/observabilidad/`.
 - Dashboard importado: `/d/retail-g4-pos`. Carpeta de alertas `Retail G4` con las 4 reglas del YAML
   (umbral como expresión de Grafana) y el contact point de correo `retail-g4-correo`.
 
+### Dashboard con datos de producción (10/12/2026, 19:30)
+
+![Dashboard Retail G4](capturas/grafana-dashboard.png)
+
+Se ve la venta con tarjeta (`registrada · TARJETA_POS`), el outbox hacia G6 con un evento fallido (abajo),
+la latencia por ruta, el heap de la JVM, el pool de la BD y la latencia hacia G5, G6 y G7.
+
+### Un fallo real rastreado con los logs
+
+Al reportar en F12 una prenda sin stock (`NIK-PARK3-W-BV6860-NEG-XS`), G6 respondió 409
+`STOCK_INSUFICIENTE`. En Grafana (Loki, `service_name="g4-retail-backend"`) aparecen las tres líneas:
+el registro en `PENDIENTE_REPORTE`, el evento del outbox y el rechazo `FALLIDO tras 1 intentos`, con el
+`correlationId` de G6 (`0840f521-…`) para pedirles su lado. El panel «Outbox hacia G6» marca el fallido y la
+regla `RetailIncidenciasSinLlegarAG6` lo vigila. La misma prueba con una prenda con stock
+(`PUM-703441-04-BLA-L`) pasó a `EN_CUARENTENA` en segundos.
+
 ## Pendiente (Mihael)
 - [x] Cuenta de Grafana Cloud y variables `OTEL_*` en Railway.
-- [ ] Capturas: dashboard con datos reales, una traza que cruce a G5 o G6 y la lista de alertas.
+- [x] Dashboard con datos reales (arriba).
+- [ ] Captura de la lista de alertas y de una traza que cruce a G5 o G6 (Explore → Tempo).
 - [ ] Opcional: chequeo sintético a `/actuator/health` (Testing & synthetics).
