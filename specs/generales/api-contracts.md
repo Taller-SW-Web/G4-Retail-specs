@@ -313,7 +313,7 @@ Permisos de `modulo-retail` en `api-productos` (JWT de servicio, `client_credent
 | Reintento con la misma `Idempotency-Key` tras un tiempo de espera vencido | 10/12 | ✅ `PED-2026-00156`: un solo pedido |
 | Búsqueda por código, DNI y RUC, y detalle del pedido (§5.6) | 09/12 | ✅ 200 en los casos de G5; un pedido de otro canal responde 404 |
 | Bandeja de recojo y entrega en tienda (§5.7) | 10/12 | ✅ `PED-2026-PICKUP01` entregado; un DNI ajeno queda bloqueado |
-| Pedido de un cambio con `CREDITO_CAMBIO` (§5.9) | 10/12 | ✅ `CAMB-2026-000002`: G5 responde 201 (`correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a`) |
+| Pedido de un cambio con `CREDITO_CAMBIO` (§5.9) | 10/12 | ✅ `CAMB-2026-000002` → `PED-2026-00157`: G5 responde 201 (`correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a`) |
 
 **Stock de los pedidos `RETAIL` (26/11, reemplaza el acuerdo R9):** Ventas reserva y confirma el consumo en Productos para todos los pedidos `RETAIL`, incluidos los offline. El pedido sigue naciendo `PAGADO`. Si Productos no recibe la reserva, Ventas responde `503` y Retail reintenta con la **misma** `Idempotency-Key` (como en §5.5 y §5.10).
 
