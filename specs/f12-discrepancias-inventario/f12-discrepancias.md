@@ -69,7 +69,7 @@ Asegurar que inmediatamente tras el registro de una incidencia (RF-32), la unida
    * Si el stock disponible de la talla cae a 0, la talla se deshabilita visualmente (`🚫 No disponible (En revisión física)`).
    * Si se escanea el código de barras de un ítem en cuarentena, emite sonido de error y modal de advertencia impidiendo la adición al carrito.
    * Respaldo en el backend: `POST /api/v1/retail/carritos/calcular` rechaza el SKU con `422 SKU_EN_CUARENTENA` aunque la SPA no lo haya bloqueado (contrato §5.4).
-4. **Rechazo de Inventory (siguiente paso, fuera del Hito 6).** Se propuso el 10/12 y no se implementa en este hito: no hubo tiempo de construirlo y probarlo con G6 antes de la exposición. Mientras tanto, el rechazo queda visible para el equipo en el outbox (`FALLIDO`) y en Grafana. Si Inventory (G6) rechaza el reporte de forma definitiva (el evento del outbox queda `FALLIDO`, por ejemplo `409 STOCK_INSUFICIENTE`), la incidencia pasa a `RECHAZADA_INVENTARIO` y guarda en `ultimo_error_reporte` el código que devolvió G6. Hoy se queda en `PENDIENTE_REPORTE` y el POS la sigue mostrando «Pendiente de Inventario», como si todavía fuera a llegar.
+4. **Rechazo de Inventory (H6, 11/12).** Si Inventory (G6) rechaza el reporte de forma definitiva (el evento del outbox queda `FALLIDO`, por ejemplo `409 STOCK_INSUFICIENTE`), la incidencia pasa a `RECHAZADA_INVENTARIO` y guarda en `ultimo_error_reporte` el motivo que devolvió G6. Si solo se agotaron los reintentos (G6 caído), no es un rechazo: sigue en `PENDIENTE_REPORTE`. Migración: `diseño/migracion-h6-f12-rechazada.sql`.
    * Sigue en la cuarentena activa: la prenda está dañada o no se ubica, así que no se vuelve a vender en mostrador.
    * La bandeja la muestra como «Rechazada por Inventario», en tono de error, con el motivo de G6.
    * No entra en un acta de merma (`409 INCIDENCIA_NO_EN_CUARENTENA`): Inventory no la tiene registrada. Se regulariza a mano con G6.
@@ -105,7 +105,7 @@ Permitir al jefe de tienda consolidar las prendas en cuarentena al cierre de tur
 
 #### Criterios de Aceptación (RF-34)
 - [x] **CA-RF34-01:** Selección de prendas en cuarentena y emisión del acta cambia su estado según el destino (`DEVOLUCION_CENTRAL` → `DERIVADO_ALMACEN`; `BAJA_DEFINITIVA` y `AJUSTE_PERDIDA` → `BAJA_DEFINITIVA`), retirándolas de la bandeja activa de cuarentena.
-- [ ] **CA-RF33-05 (siguiente paso, fuera del Hito 6):** Si G6 rechaza el reporte de forma definitiva, la incidencia queda `RECHAZADA_INVENTARIO` con el motivo de G6, la bandeja la muestra «Rechazada por Inventario» y la prenda sigue bloqueada para la venta.
+- [x] **CA-RF33-05:** Si G6 rechaza el reporte de forma definitiva, la incidencia queda `RECHAZADA_INVENTARIO` con el motivo de G6, la bandeja la muestra «Rechazada por Inventario» y la prenda sigue bloqueada para la venta.
 - [x] **CA-RF34-05:** Incluir una incidencia en `PENDIENTE_REPORTE` (aún no aceptada por Inventory) responde `409 INCIDENCIA_NO_EN_CUARENTENA` y no emite el acta.
 - [ ] **CA-RF34-02:** El sistema invoca exitosamente la API de Productos y Ofertas reportando el ajuste de inventario.
 - [x] **CA-RF34-03:** El acta generada cuenta con número correlativo inmutable, marca de tiempo y desglose detallado apto para impresión.
@@ -126,7 +126,7 @@ Permitir al jefe de tienda consolidar las prendas en cuarentena al cierre de tur
   * `tipo_falla` (`MANCHADO_PROBADOR`, `COSTURA_ROTA`, `EXTRAVIO_NO_UBICADO`, `DEFECTO_FABRICA`)
   * `detalle_observacion` (TEXT, mínimo 5 caracteres)
   * `evidencia_foto_url` (VARCHAR, opcional)
-  * `estado_cuarentena` (`EN_CUARENTENA`, `PENDIENTE_REPORTE`, `DERIVADO_ALMACEN`, `BAJA_DEFINITIVA` y, como siguiente paso fuera del Hito 6, `RECHAZADA_INVENTARIO`). La cuarentena activa es `EN_CUARENTENA` o `PENDIENTE_REPORTE` (y `RECHAZADA_INVENTARIO`)
+  * `estado_cuarentena` (`EN_CUARENTENA`, `PENDIENTE_REPORTE`, `DERIVADO_ALMACEN`, `BAJA_DEFINITIVA` y `RECHAZADA_INVENTARIO`). La cuarentena activa es `EN_CUARENTENA` o `PENDIENTE_REPORTE` (y `RECHAZADA_INVENTARIO`)
   * `idempotency_key` (único), `incidencia_inventory_id` (ID en Inventory), `intentos_reporte` y `ultimo_error_reporte` (reenvío desde el outbox)
   * `acta_id` (FK a `RET_ACTA_DISCREPANCIA`, al liquidarse)
   * `fecha_reporte`, `updated_at` (TIMESTAMPTZ)
