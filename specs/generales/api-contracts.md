@@ -301,7 +301,17 @@ Permisos de `modulo-retail` en `api-productos` (JWT de servicio, `client_credent
 | Consultar pedido y su historial | `GET /api/v1/pedidos/{id}` | ✅ Acordado (14-Oct) |
 | Registrar venta offline | `POST /api/v1/pedidos` (uno a uno con `Idempotency-Key: <ventaLocalUuid>`) | ✅ Acordado (14-Oct) |
 | Buscar pedidos por DNI, RUC o código (RF-16-DOC) | `GET /api/v1/pedidos?buscar={DNI, RUC o PED-…}` (scope `ventas:pedidos:buscar-documento`). Solo devuelve pedidos `RETAIL` y de recojo en tienda. Cada resultado trae `pedidoId`, `canal`, `estado`, `total`, `moneda`, `fechaCreacion` y `nombreCliente` | ✅ Acordado con G5 (26/11) · ✅ Scope asignado y verificado con G5 por su gateway (09/12, §5.6) |
-| Pedido de un cambio de prenda (F9) | `POST /api/v1/pedidos` con `metodoPago: CREDITO_CAMBIO` (§5.9) | ✅ Acordado con G5 (26/11) · 🟡 G5 lo publica tras su revisión |
+| Pedido de un cambio de prenda (F9) | `POST /api/v1/pedidos` con `metodoPago: CREDITO_CAMBIO` (§5.9) | ✅ Acordado con G5 (26/11) · ✅ Publicado por G5 y probado en producción (10/12) |
+
+**Pruebas conjuntas con G5 en producción (09–10/12):** acordamos con G5 contar solo las pruebas que sí se hicieron. Las que no se pudieron hacer por falta de productos o de stock de prueba ya no cuentan como pendientes de esta integración.
+
+| Prueba | Fecha | Resultado |
+|---|---|---|
+| Venta presencial: el pedido nace `PAGADO` (`POST /api/v1/pedidos`) | 10/12 | ✅ `PED-2026-00152` (efectivo) y `PED-2026-00153` (tarjeta) |
+| Reintento con la misma `Idempotency-Key` tras un tiempo de espera vencido | 10/12 | ✅ `PED-2026-00156`: un solo pedido |
+| Búsqueda por código, DNI y RUC, y detalle del pedido (§5.6) | 09/12 | ✅ 200 en los casos de G5; un pedido de otro canal responde 404 |
+| Bandeja de recojo y entrega en tienda (§5.7) | 10/12 | ✅ `PED-2026-PICKUP01` entregado; un DNI ajeno queda bloqueado |
+| Pedido de un cambio con `CREDITO_CAMBIO` (§5.9) | 10/12 | ✅ `CAMB-2026-000002`: G5 responde 201 (`correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a`) |
 
 **Stock de los pedidos `RETAIL` (26/11, reemplaza el acuerdo R9):** Ventas reserva y confirma el consumo en Productos para todos los pedidos `RETAIL`, incluidos los offline. El pedido sigue naciendo `PAGADO`. Si Productos no recibe la reserva, Ventas responde `503` y Retail reintenta con la **misma** `Idempotency-Key` (como en §5.5 y §5.10).
 
@@ -829,8 +839,8 @@ Cierre con arqueo ciego (RF-22).
   | `montoEfectivo` o `montoTarjeta` | La diferencia, según `pagoDiferencia.medioPago`. Con tarjeta, también `referenciaOperacion`. En `MISMO_VALOR` no van |
   | Regla | `montoCreditoCambio + montoEfectivo + montoTarjeta = total` |
 
-  Errores nuevos de G5 (`422`): `PEDIDO_ORIGEN_NO_ENCONTRADO`, `PEDIDO_ORIGEN_NO_ENTREGADO` e `ITEM_DEVUELTO_INVALIDO` se responden como `422 PEDIDO_NO_APTO`, con el motivo en `detail`. 🟡 G5 lo publica tras su revisión; mientras tanto, se prueba contra el mock de Ventas. El contrato de G5 (1.1) confirma que todo pedido `RETAIL` queda `PAGADO` y `ENTREGADO` en la misma operación, así que una boleta de mostrador siempre es un origen válido.
-- **Inventario (cerrado con G5 y G6 el 26/11):** Retail no llama a Inventory. La prenda nueva se reserva y consume por el pedido de Ventas, y la devuelta la reintegra Postventa sola al recibir el pedido con `CREDITO_CAMBIO`, `pedidoOrigenId` e `itemsDevueltos`. `InventarioPort` se reemplaza por el envío del pedido a Ventas. `estadoInventario` pasa a `CONFIRMADO` cuando Ventas acepta el pedido. Si Ventas responde `503`, el cambio no se revierte: queda `PENDIENTE` y el job de Retail reintenta el pedido cada 5 minutos con la misma `Idempotency-Key`.
+  Errores nuevos de G5 (`422`): `PEDIDO_ORIGEN_NO_ENCONTRADO`, `PEDIDO_ORIGEN_NO_ENTREGADO` e `ITEM_DEVUELTO_INVALIDO` se responden como `422 PEDIDO_NO_APTO`, con el motivo en `detail`. ✅ Publicado por G5; el caso aceptado se probó en producción el 10/12 (§4.3). Los rechazos `422` solo se prueban contra el mock de Ventas. El contrato de G5 (1.1) confirma que todo pedido `RETAIL` queda `PAGADO` y `ENTREGADO` en la misma operación, así que una boleta de mostrador siempre es un origen válido.
+- **Inventario (cerrado con G5 y G6 el 26/11):** Retail no llama a Inventory. La prenda nueva se reserva y consume por el pedido de Ventas, y la devuelta la reintegra Postventa sola al recibir el pedido con `CREDITO_CAMBIO`, `pedidoOrigenId` e `itemsDevueltos`. `InventarioPort` se reemplaza por el envío del pedido a Ventas. `estadoInventario` pasa a `CONFIRMADO` cuando Ventas acepta el pedido. Si Ventas responde `503`, el cambio no se revierte: queda `PENDIENTE` y el job de Retail reintenta el pedido cada 5 minutos con la misma `Idempotency-Key`. Si en un reintento Ventas responde `4xx`, el cambio pasa a `RECHAZADO` y el job no lo vuelve a enviar; Retail lee el motivo del campo `codigo` del error de G5 (o `code`, si viene en problem+json).
 - **201 Created:**
 
 ```json
@@ -850,7 +860,7 @@ Cierre con arqueo ciego (RF-22).
 }
 ```
 
-  En `MISMO_VALOR`: `diferencia` es `0`, `pago` y `comprobante` van en `null` y `pedidoId` trae el pedido creado en Ventas (`null` mientras `estadoInventario` sea `PENDIENTE`). El POS imprime la constancia de cambio con `numeroConstancia`, `boletaOrigen`, las prendas y `fechaCambio`. `numeroConstancia` es un correlativo `CAMB-YYYY-XXXXXX` por año y tienda, y se asigna en los dos tipos de cambio. `estadoInventario`: `CONFIRMADO` · `PENDIENTE`.
+  En `MISMO_VALOR`: `diferencia` es `0`, `pago` y `comprobante` van en `null` y `pedidoId` trae el pedido creado en Ventas (`null` mientras `estadoInventario` sea `PENDIENTE`). El POS imprime la constancia de cambio con `numeroConstancia`, `boletaOrigen`, las prendas y `fechaCambio`. `numeroConstancia` es un correlativo `CAMB-YYYY-XXXXXX` por año y tienda, y se asigna en los dos tipos de cambio. `estadoInventario`: `CONFIRMADO` · `PENDIENTE` · `RECHAZADO` (solo tras un reintento rechazado; la respuesta de `201` nunca lo trae).
 - Aplica la semántica de `Idempotency-Key` de §2.3. Reintentar la misma operación devuelve el cambio original y no consume unidades adicionales.
 - **Errores:** `400 PARAMETRO_INVALIDO`, `400 MONTO_INSUFICIENTE`, `400 REFERENCIA_VOUCHER_INVALIDA`, `404 COMPROBANTE_NO_ENCONTRADO`, `409 TURNO_NO_ABIERTO`, `409 IDEMPOTENCY_CONFLICT`, `422 INSPECCION_NO_APTA`, `422 PLAZO_VENCIDO`, `422 PEDIDO_NO_APTO`, `422 CANTIDAD_NO_DISPONIBLE`, `422 MONTO_NO_DETERMINABLE`, `422 GARANTIA_REQUIERE_POSTVENTA`, `422 CAMBIO_MENOR_VALOR`, `422 SKU_EN_CUARENTENA`, `503 VENTAS_NO_DISPONIBLE` (solo en `MAYOR_VALOR`; como en §5.5, se conserva la clave para reintentar).
 
@@ -1005,11 +1015,11 @@ X-Correlation-Id: <uuid>
 | `actor_ref` | `usuarioId` del vendedor |
 
 - **Respuesta de Inventory:** `201 IncidenciaInventarioResponse` con `incidencia_id` y `estado: ABIERTA`. Al recibirla, la incidencia de Retail pasa de `PENDIENTE_REPORTE` a `EN_CUARENTENA` y guarda `incidencia_id` como su `incidenciaInventoryId`.
-- `409 IDEMPOTENCY_CONFLICT`, `409 STOCK_INSUFICIENTE` y los `422` (`SKU_NO_ENCONTRADO`, `UBICACION_NO_ENCONTRADA`…) son rechazos definitivos: el evento queda `FALLIDO` para revisión (§2.9).
+- `409 IDEMPOTENCY_CONFLICT`, `409 STOCK_INSUFICIENTE` y los `422` (`SKU_NO_ENCONTRADO`, `UBICACION_NO_ENCONTRADA`…) son rechazos definitivos: el evento queda `FALLIDO` para revisión (§2.9). **Propuesta H6 (pendiente de aprobación):** la incidencia pasa a `RECHAZADA_INVENTARIO` y guarda el código de G6; sigue en la cuarentena activa y no entra en un acta.
 - La resolución (rehabilitar, merma, faltante o traslado al almacén central) la registra Inventory con `POST /inventario/incidencias/{incidenciaId}/resolver`.
 
 #### `GET /api/v1/retail/inventario/cuarentena`
-- **200 OK:** lista de `incidenciaId`, `sku`, `nombreProducto`, `tipoFalla`, `fechaReporte` y `estado` de la tienda del perfil.
+- **200 OK:** lista de `incidenciaId`, `sku`, `nombreProducto`, `tipoFalla`, `fechaReporte` y `estado` de la tienda del perfil. **Propuesta H6:** `estado` puede ser `RECHAZADA_INVENTARIO`, y se agrega `motivoRechazo` (código de G6, `null` en los demás estados).
 - La misma cuarentena activa marca `enCuarentena` en el catálogo y el lector (§5.2) y bloquea el SKU en `POST /carritos/calcular` (§5.4) y en el cambio (§5.9) con `422 SKU_EN_CUARENTENA`.
 
 #### `POST /api/v1/retail/inventario/actas-merma`
@@ -1091,9 +1101,9 @@ Para el Hito 3 la entrega se aísla con mocks controlados (Guía Semana 7). Regl
 | Señal de "apto para pagar" (X-P0-02) | Paso 4 del flujo de §5.5 | Ventas + Productos + canales |
 | ~~Validar N unidades sin exponer saldos (X-P0-03)~~ ✅ G6 (26/11): solo estados comerciales; `/inventario/alertas` no se abre en M2M | `stockTienda` y stock crítico | Productos |
 | Prorrateo de descuentos (X-P0-13) | `montoCredito` de §5.9 | Postventa + Productos + Retail |
-| ~~Descuento de stock de las ventas Retail~~ ✅ G5 ya lo programó: reserva y confirmación en G6 para todo pedido `RETAIL`, también offline (reemplaza R9). 🟡 Lo publica tras su revisión y se prueba en conjunto | §5.5, §5.9, §5.10 | Ventas |
+| ~~Descuento de stock de las ventas Retail~~ ✅ G5 ya lo programó: reserva y confirmación en G6 para todo pedido `RETAIL`, también offline (reemplaza R9). ✅ Publicado por G5 | §5.5, §5.9, §5.10 | Ventas |
 | ~~Stock del cambio directo~~ ✅ Va por el pedido de Ventas con `CREDITO_CAMBIO`; Postventa reintegra sola (§5.9) | §5.9 | Ventas/Postventa |
-| ~~`metodoPago` del cambio~~ ✅ `CREDITO_CAMBIO` + `montoCreditoCambio` + `pedidoOrigenId` + `itemsDevueltos` (§5.9). Ya está en el contrato de G5 v1.12.0. 🟡 Falta que publiquen el código | §5.9 | Ventas |
+| ~~`metodoPago` del cambio~~ ✅ `CREDITO_CAMBIO` + `montoCreditoCambio` + `pedidoOrigenId` + `itemsDevueltos` (§5.9). Ya está en el contrato de G5 v1.12.0. ✅ Publicado y probado el 10/12 | §5.9 | Ventas |
 | ~~`location_id` y scopes de `api-productos`~~ ✅ `location_id` de Miraflores dado por G6; scopes asignados por G7 (26/11). 🟡 Verificar el token nuevo | Outbox de F12 (§2.9) y §4.2 | Retail (Mihael) |
 | ~~Búsqueda de pedidos por documento (RF-16-DOC)~~ ✅ Scope `ventas:pedidos:buscar-documento` asignado; verificado con G5 por su gateway el 09/12 (§5.6) | §5.6 | Seguridad · Ventas |
 | Rutas `/usuarios/*` de G7 disponibles en Render | F3 real (§4.1) | Seguridad |

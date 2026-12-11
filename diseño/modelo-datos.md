@@ -107,7 +107,7 @@ erDiagram
         decimal diferencia "Lo que paga el cliente en MAYOR_VALOR (S14)"
         text pedido_id_nuevo "Pedido creado en Ventas G5 (S14)"
         uuid venta_nueva_id FK "Boleta del MAYOR_VALOR en RET_VENTA (S14)"
-        string estado_inventario "PENDIENTE, CONFIRMADO (S14)"
+        string estado_inventario "PENDIENTE, CONFIRMADO, RECHAZADO (S14, H6)"
         text pedido_pendiente "Pedido a reenviar a Ventas tras un 503 (S14)"
         int intentos_envio "Reintentos del envio a Ventas (S14)"
     }
@@ -348,7 +348,7 @@ Gobierna la recepción física e inspección de prendas para cambio en tienda pr
 | `diferencia` | `DECIMAL(12,2)` | Sí | `CHECK (>= 0)` | Lo que paga el cliente en `MAYOR_VALOR`; `0` en `MISMO_VALOR` |
 | `pedido_id_nuevo` | `TEXT` | Sí | Ref. externa Ventas | Pedido creado en Ventas con `CREDITO_CAMBIO` |
 | `venta_nueva_id` | `UUID` | Sí | `FOREIGN KEY (RET_VENTA)` `ON DELETE RESTRICT` | Boleta emitida en `MAYOR_VALOR`; nula en `MISMO_VALOR` |
-| `estado_inventario` | `VARCHAR(20)` | Sí | `CHECK IN ('PENDIENTE', 'CONFIRMADO')` | `CONFIRMADO` cuando Ventas acepta el pedido |
+| `estado_inventario` | `VARCHAR(20)` | Sí | `CHECK IN ('PENDIENTE', 'CONFIRMADO', 'RECHAZADO')` | `CONFIRMADO` cuando Ventas acepta el pedido; `RECHAZADO` si lo rechaza (`4xx`) en un reintento (`migracion-h6-cambio-rechazado.sql`) |
 | `pedido_pendiente` | `TEXT` | Sí | — | Pedido que el job reenvía a Ventas cada 5 minutos si respondió `503` |
 | `intentos_envio` | `INTEGER` | No | `DEFAULT 0`, `CHECK (>= 0)` | Reintentos del envío a Ventas |
 
