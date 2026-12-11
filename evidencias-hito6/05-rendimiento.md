@@ -27,7 +27,22 @@ por segundo equivalen a unas **300 cajas a la vez** antes de notar lentitud.
 1. Subir a 2 vCPU en Railway: la CPU es el único recurso saturado.
 2. Cachear el catálogo de G6 unos segundos (hoy cada escaneo consulta el catálogo).
 3. En la nube, el límite real lo ponen G5 y G6 (latencias de 200 a 800 ms) y el APIM (300 por minuto
-   por suscripción): repetir `carga.js` con `MODO=nube` para medirlo (ver `README.md`).
+   por suscripción): repetir `carga.js` con `MODO=nube` para medirlo (ver abajo).
+
+## Corrida en la nube (pendiente, la lanza Mihael)
+Va por el APIM, porque Railway directo responde 403 `PASARELA_REQUERIDA` desde el 10/12. Solo catálogo y
+escaneo (`RUTAS=catalogo,escaneo`): `carritos/calcular` llama a las promociones de G6 en cada petición, y
+G6 pidió que la prueba no los golpee. Con 2 usuarios (~4 peticiones/s) queda por debajo del límite de
+300 por minuto del APIM y mide la latencia real.
+
+```bash
+docker run --rm -v "$PWD/performance/k6:/scripts:ro" -v "$PWD/performance/resultados:/resultados" \
+  -e MODO=nube -e BASE_URL=https://g4-retail-apim.azure-api.net -e TOKEN="$TOKEN" -e APIM_KEY="$APIM_KEY" \
+  -e RUTAS=catalogo,escaneo \
+  grafana/k6:latest run --quiet --vus 2 --duration 3m /scripts/carga.js
+```
+
+La primera llamada tarda ~12 s (APIM en frío): conviene abrir el POS un minuto antes.
 
 ## Limitaciones
 - G5, G6 y G7 están simulados: se mide la capacidad propia de Retail, no la de la cadena completa.

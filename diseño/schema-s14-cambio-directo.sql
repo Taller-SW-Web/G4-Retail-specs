@@ -66,7 +66,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_cambio_estado_inventario') THEN
         ALTER TABLE RET_SOLICITUD_CAMBIO_MOSTRADOR
             ADD CONSTRAINT chk_cambio_estado_inventario
-            CHECK (estado_inventario IS NULL OR estado_inventario IN ('PENDIENTE', 'CONFIRMADO'));
+            CHECK (estado_inventario IS NULL OR estado_inventario IN ('PENDIENTE', 'CONFIRMADO', 'RECHAZADO'));
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_cambio_intentos_envio') THEN

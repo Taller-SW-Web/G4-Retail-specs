@@ -48,6 +48,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 - **Menor valor.** Si el total nuevo es menor que el crédito, el cambio se rechaza. La regla es cambiar solo por igual o mayor valor. No se emite vale ni se devuelve dinero en mostrador.
 - **Caja.** El cambio exige un turno de caja `ABIERTA`. Solo la diferencia cobrada entra al arqueo (F8). El crédito no es efectivo.
 - **Inventario.** Retail registra dos movimientos de stock: el reintegro de la prenda devuelta y el consumo de las nuevas. Los envía a Inventory a través de un puerto propio (`InventarioPort`). Mientras G6 no autorice a Retail, el puerto funciona con un mock. Un fallo de Inventory no revierte el cambio: el movimiento queda `PENDIENTE` y un job de Retail lo reintenta cada 5 minutos hasta `CONFIRMADO`.
+- **Pedido rechazado por Ventas.** Si el job reenvía un pedido pendiente y Ventas lo rechaza con un `4xx` (por ejemplo `FECHA_VENTA_FUERA_DE_RANGO`, porque la `fechaVenta` tiene más de 72 horas), el cambio pasa a `RECHAZADO` y el job deja de reintentarlo. El cambio no se revierte: el cliente ya se llevó la prenda. El log registra la constancia y el `codigo` que devolvió Ventas, para regularizarlo a mano con G5.
 - **Idempotencia y concurrencia.** La misma operación con la misma clave devuelve el resultado original y no consume unidades adicionales. Dos cambios simultáneos sobre la misma boleta no pueden superar las unidades compradas.
 
 **Criterios de aceptación**
@@ -58,6 +59,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 - [ ] El arqueo del turno suma solo la diferencia cobrada.
 - [ ] El cambio registra el reintegro de la prenda devuelta y el consumo de las nuevas en el puerto de inventario. Si el puerto falla, el cambio se confirma igual y los movimientos quedan `PENDIENTE`.
 - [x] Un reintento con la misma clave devuelve el cambio original. Dos solicitudes concurrentes no superan las unidades compradas.
+- [x] Si Ventas rechaza en el reintento el pedido pendiente (`4xx`), el cambio queda `RECHAZADO`, se registra el `codigo` de Ventas y el job no lo vuelve a enviar.
 
 ## 3. Dependencias
 
