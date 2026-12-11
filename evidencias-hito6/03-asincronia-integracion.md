@@ -39,12 +39,15 @@ Se probó contra RabbitMQ 3.13 en Docker: el evento se enruta a la cola de Retai
 | F11 torre de control | G5, G6 | 82 alertas de stock, 3 pickups del día y la campaña «Activate con Inka Army» vigente |
 | F12 incidencia con stock | G6 | `PUM-703441-04-BLA-L` pasó de `PENDIENTE_REPORTE` a `EN_CUARENTENA` en segundos |
 | F12 incidencia sin stock | G6 | G6 responde 409 `STOCK_INSUFICIENTE`; el outbox la deja `FALLIDO` sin reintentar (rechazo definitivo) |
+| F5 venta por el APIM con la pasarela cerrada (20:40) | G5, G6 | `PED-2026-00156`, boleta `B001-00000017`, S/ 67.92. Railway directo responde 403 `PASARELA_REQUERIDA`. El primer envío a G5 venció a los 3,5 s (Render lento); el reintento con la misma `Idempotency-Key` creó un solo pedido |
+| F9 cambio de mayor valor (20:45) | G5, G6 | `CAMB-2026-000002`: devuelve `ADI-ENT22-AZU-M` (crédito S/ 67.92), se lleva 2 × `ADI-HT5027-NEG-S` (S/ 120), cobra S/ 52.08 en efectivo, boleta `B001-00000018`. G5 acepta el pedido `CREDITO_CAMBIO` con 201. `correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a` |
 
 Hallazgos que se corrigieron el mismo día (frontend 0.4.2 y 0.4.3): al cargar el POS se pedía abrir caja
 durante la consulta del turno, y el cierre de caja decía que no había turno al recargar la página.
 
 ## Pendiente
-- [ ] F8 cierre de caja y F9 cambio (G5 debe corregir el 500) en producción.
+- [ ] F8 cierre de caja en producción. (F9 ya probado: arriba.)
+- [ ] `CAMB-2026-000001` (anterior al arreglo de G5) sigue pendiente: G5 lo rechaza con 400 porque su `fechaVenta` tiene más de 72 h.
 - [ ] En F12, una incidencia que G6 rechaza sigue mostrándose «Pendiente de Inventario» en el POS.
 - [ ] G5 y G7: credenciales de sus brokers (`assets/COORDINACION-G5.md` y `-G7.md`).
 - [ ] Captura del log `Eventos de ventas: escuchando ...` en Railway y de un evento real procesado.

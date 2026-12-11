@@ -28,9 +28,9 @@ En el POS, `VITE_APIM_KEY` envía la clave solo al backend de Retail (prueba `ht
 ## Pendiente (Mihael)
 - [x] Crear el recurso con `desplegar.sh` en Cloud Shell.
 - [x] Salida de `probar-apim.py` con y sin `--limite`.
-- [ ] Poner `VITE_API_URL` y `VITE_APIM_KEY` en Vercel y redesplegar (la clave no se copia al chat).
-- [ ] Con el POS funcionando por el APIM, `RETAIL_PASARELA_SECRETO` en Railway.
-- [ ] Capturas del portal: API, productos, suscripciones, política y Analytics.
+- [x] Poner `VITE_API_URL` y `VITE_APIM_KEY` en Vercel y redesplegar (la clave no se copia al chat).
+- [x] Con el POS funcionando por el APIM, `RETAIL_PASARELA_SECRETO` en Railway.
+- [x] Capturas del portal: API, suscripciones y métricas por código de respuesta.
 
 ## Producción (10/12/2026)
 - El POS de Vercel usa `VITE_API_URL=https://g4-retail-apim.azure-api.net`: la venta `PED-2026-00155`
@@ -38,6 +38,9 @@ En el POS, `VITE_APIM_KEY` envía la clave solo al backend de Retail (prueba `ht
 - Con `RETAIL_PASARELA_SECRETO` en Railway, el backend directo responde 403 `PASARELA_REQUERIDA`; el health
   sigue en 200 para el monitoreo de Railway.
 - La primera llamada tras un rato sin tráfico tarda ~12 s (arranque en frío del plan Consumption).
+- Con la pasarela ya cerrada, otra venta por el APIM el 10/12 a las 20:40: `PED-2026-00156` (boleta
+  `B001-00000017`) y un cambio de prenda (`CAMB-2026-000002`). Todo el tráfico del POS va por el APIM.
 
 ![API publicada](capturas/azure-apim-apis.png)
 ![Suscripciones por consumidor (claves ocultas)](capturas/apim-suscripciones.png)
+![Peticiones por código de respuesta: 200, 429 de la prueba de límite, 401 y 404](capturas/azure-apim-metricas.png)
