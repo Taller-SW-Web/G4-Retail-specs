@@ -51,12 +51,16 @@ El panel «Errores hacia otros módulos» marcaba ~0,2 errores por minuto. En la
 rechaza una `fechaVenta` tan antigua (`FECHA_VENTA_FUERA_DE_RANGO`). El problema es nuestro: un rechazo
 definitivo no debería reintentarse. Desde el 10/12 los logs traen el `correlationId` como etiqueta en Loki.
 
+**Corregido en la versión 0.2.2 (10/12, 22:16).** Ahora el cambio que Ventas rechaza en el reintento queda
+`RECHAZADO` y ya no se reenvía; el log lee el campo `codigo` de G5. El último reintento, a las 22:21, registró
+`FECHA_VENTA_FUERA_DE_RANGO`, lo que confirma la causa. Desde el ciclo de las 22:26 no hay más 400 hacia G5.
+
 ## Pendiente (Mihael)
 - [x] Cuenta de Grafana Cloud y variables `OTEL_*` en Railway.
 - [x] Dashboard con datos reales (arriba).
 - [x] Lista de alertas (abajo). La regla `RetailIncidenciasSinLlegarAG6` tenía un error de PromQL al pasarla a
   Grafana (`max(a, b)` no es válido); se corrigió el 10/12 y ahora se dispara por la incidencia que G6 rechazó.
-- [ ] Captura de una traza que cruce a G5 o G6 (Explore → Tempo).
+- [x] Captura de una traza que cruce a G5 o G6 (Explore → Tempo): `capturas/g5-cambio-201-traza.jpg`, el `POST /api/v1/pedidos` a G5 con 201.
 
 ![Reglas de alerta](capturas/grafana-alertas.png)
 - [ ] Opcional: chequeo sintético a `/actuator/health` (Testing & synthetics).
