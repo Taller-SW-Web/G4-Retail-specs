@@ -31,3 +31,13 @@ En el POS, `VITE_APIM_KEY` envía la clave solo al backend de Retail (prueba `ht
 - [ ] Poner `VITE_API_URL` y `VITE_APIM_KEY` en Vercel y redesplegar (la clave no se copia al chat).
 - [ ] Con el POS funcionando por el APIM, `RETAIL_PASARELA_SECRETO` en Railway.
 - [ ] Capturas del portal: API, productos, suscripciones, política y Analytics.
+
+## Producción (10/12/2026)
+- El POS de Vercel usa `VITE_API_URL=https://g4-retail-apim.azure-api.net`: la venta `PED-2026-00155`
+  (boleta `B001-00000016`) pasó por el APIM (`POST /ventas` 201).
+- Con `RETAIL_PASARELA_SECRETO` en Railway, el backend directo responde 403 `PASARELA_REQUERIDA`; el health
+  sigue en 200 para el monitoreo de Railway.
+- La primera llamada tras un rato sin tráfico tarda ~12 s (arranque en frío del plan Consumption).
+
+![API publicada](capturas/azure-apim-apis.png)
+![Suscripciones por consumidor (claves ocultas)](capturas/apim-suscripciones.png)

@@ -46,5 +46,9 @@ regla `RetailIncidenciasSinLlegarAG6` lo vigila. La misma prueba con una prenda 
 ## Pendiente (Mihael)
 - [x] Cuenta de Grafana Cloud y variables `OTEL_*` en Railway.
 - [x] Dashboard con datos reales (arriba).
-- [ ] Captura de la lista de alertas y de una traza que cruce a G5 o G6 (Explore → Tempo).
+- [x] Lista de alertas (abajo). La regla `RetailIncidenciasSinLlegarAG6` tenía un error de PromQL al pasarla a
+  Grafana (`max(a, b)` no es válido); se corrigió el 10/12 y ahora se dispara por la incidencia que G6 rechazó.
+- [ ] Captura de una traza que cruce a G5 o G6 (Explore → Tempo).
+
+![Reglas de alerta](capturas/grafana-alertas.png)
 - [ ] Opcional: chequeo sintético a `/actuator/health` (Testing & synthetics).
