@@ -95,7 +95,8 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_incidencia_estado') THEN
         ALTER TABLE RET_INCIDENCIA_INVENTARIO
             ADD CONSTRAINT chk_incidencia_estado
-            CHECK (estado_cuarentena IN ('EN_CUARENTENA', 'DERIVADO_ALMACEN', 'BAJA_DEFINITIVA', 'PENDIENTE_REPORTE'));
+            CHECK (estado_cuarentena IN ('EN_CUARENTENA', 'DERIVADO_ALMACEN', 'BAJA_DEFINITIVA', 'PENDIENTE_REPORTE',
+                                         'RECHAZADA_INVENTARIO'));  -- H6: migracion-h6-f12-rechazada.sql
     END IF;
 
     -- RF-32: la observación tiene al menos 5 caracteres. NOT VALID: se exige a las filas nuevas
@@ -141,7 +142,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_ret_incidencia_clave
 -- RF-33: bloqueo del carrito por SKU en cuarentena activa
 CREATE INDEX IF NOT EXISTS idx_incidencia_sku_activa
     ON RET_INCIDENCIA_INVENTARIO (tienda_id, variante_sku_id)
-    WHERE estado_cuarentena IN ('EN_CUARENTENA', 'PENDIENTE_REPORTE');
+    WHERE estado_cuarentena IN ('EN_CUARENTENA', 'PENDIENTE_REPORTE', 'RECHAZADA_INVENTARIO');
 
 -- Reenvío a Inventory (G6) de las incidencias que aún no aceptó
 CREATE INDEX IF NOT EXISTS idx_incidencia_pendiente_reporte
