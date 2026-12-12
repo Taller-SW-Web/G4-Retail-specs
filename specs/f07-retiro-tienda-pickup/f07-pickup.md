@@ -53,6 +53,7 @@ Permitir al personal de mostrador visualizar la bandeja exclusiva de pedidos asi
   2. Buscador reactivo por DNI o código de pedido (`pedidoId`); un pedido sin DNI no rompe la búsqueda y se encuentra por su código.
   3. Tarjeta `PickupCard` con código, cliente, bultos, fecha y casillero de trastienda (muestra *DNI no registrado* si falta).
   4. Botón *"Procesar Retiro"* en cada tarjeta. Si el pedido pertenece a otra sede o está en camino, muestra aviso ámbar y bloquea la entrega.
+  5. La bandeja se actualiza sola cada 30 s y al volver a la pestaña. Si un refresco falla, conserva la lista.
 * **Criterios de Aceptación (RF-18):**
   - [x] La bandeja solo muestra pedidos asignados a la tienda del vendedor en sesión.
   - [x] Dos sucursales distintas consultan cada una su propia bandeja; una tienda sin código configurado responde `409` en vez de usar otra sucursal.

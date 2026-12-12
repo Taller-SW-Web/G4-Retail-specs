@@ -244,7 +244,8 @@ Entrega al menos una vez: Retail deduplica por el id del evento (`ret_evento_rec
 | Descubrimiento OpenID | `GET /api/v1/auth/.well-known/openid-configuration` | `ms-retail` | ✅ |
 | Claves públicas | `GET /api/v1/auth/.well-known/jwks.json` | `ms-retail` | ✅ |
 | Token de servicio | `POST /api/v1/auth/token` (`application/x-www-form-urlencoded`) | `ms-retail` | ✅ |
-| Login del personal **con MFA** | `POST /api/v1/auth/login` → si responde `mfaRequerido`, continuar con `challengeToken` (G4-P1-02) | **SPA** | 🟡 ruta de continuación MFA pendiente |
+| Login del personal **con MFA** | `POST /api/v1/auth/login` → si responde `mfaRequerido`, `POST /api/v1/auth/otp/solicitar` `{ challengeToken, canal }` y `POST /api/v1/auth/otp/verificar` `{ challengeToken, codigo }` (G4-P1-02) | **SPA** | 🟢 12/12 |
+| Renovación de la sesión | `POST /api/v1/auth/refresh` `{ refreshToken }`: el token dura 15 min y el refresco se usa una sola vez. Al salir, `POST /api/v1/auth/logout` `{ refreshToken }` | **SPA** | 🟢 12/12 |
 | Introspección (autorización de supervisor) | `POST /api/v1/auth/introspeccion` (scope `tokens:introspeccion`) | `ms-retail` | 🟡 grant pendiente |
 | Búsqueda de cliente por documento | `POST /api/v1/usuarios/busqueda-documento` (G4-P1-01, A7) | `ms-retail` con el **token del vendedor** | ✅ OpenAPI de G7 |
 | Alta rápida de cliente (registro asistido) | `POST /api/v1/usuarios/clientes` (G4-P1-01, A6) | `ms-retail` con el **token del vendedor** | ✅ OpenAPI de G7 |
@@ -316,7 +317,7 @@ Permisos de `modulo-retail` en `api-productos` (JWT de servicio, `client_credent
 | Pedido de un cambio con `CREDITO_CAMBIO` (§5.9) | 10/12 | ✅ `CAMB-2026-000002` → `PED-2026-00157`: G5 responde 201 (`correlationId` `f48ded4d-7782-48c3-bd99-e16ee93c197a`) |
 | Rechazo definitivo de un cambio (§5.9) | 10/12 | ✅ `CAMB-2026-000001`: G5 responde 400 `FECHA_VENTA_FUERA_DE_RANGO` (venta de más de 72 h). Desde la versión 0.2.2 Retail lo deja `RECHAZADO` y ya no lo reintenta |
 
-**Alcance que no queda probado:** la reserva de stock de los pedidos fue real en Productos, pero el reintegro de la prenda devuelta en un cambio no movió stock real, porque Postventa de G5 sigue en modo simulado. El inventario real de G6 queda pendiente y no se presenta como probado. Los pedidos de recojo `PED-2026-00053` y `PED-2026-00055` de `TIENDA-MIRAFLORES` tienen productos ficticios: sirven para probar la consulta y el retiro, y se reservan para la expo.
+**Reintegro probado (11/12):** Postventa de G5 pasó a modo real y reintegró la prenda devuelta del cambio `CAMB-2026-000003` (`PED-2026-00160` → `PED-2026-00161`). G6 confirmó en su base el reintegro `e4dc2b3f-ee13-3f32-a3c4-e22ad99e9f2d`, enviado por `modulo-postventa`: `ADI-ENT22-AZU-M` +1, stock 21 → 22, el 11/12 a las 02:07:17. Los pedidos de recojo `PED-2026-00053` y `PED-2026-00055` de `TIENDA-MIRAFLORES` tienen productos ficticios: sirven para probar la consulta y el retiro, y se reservan para la expo.
 
 **Stock de los pedidos `RETAIL` (26/11, reemplaza el acuerdo R9):** Ventas reserva y confirma el consumo en Productos para todos los pedidos `RETAIL`, incluidos los offline. El pedido sigue naciendo `PAGADO`. Si Productos no recibe la reserva, Ventas responde `503` y Retail reintenta con la **misma** `Idempotency-Key` (como en §5.5 y §5.10).
 
@@ -357,6 +358,31 @@ Devuelve el perfil operativo del usuario autenticado. La SPA lo llama justo desp
 }
 ```
 - **Errores:** `401`; `403 FORBIDDEN_USUARIO_SIN_TIENDA` (sin registro activo en la tienda).
+
+#### 5.1.1. Personal de la tienda (RF-02)
+
+**`GET /api/v1/retail/personal`** — personal activo de la tienda del supervisor, primero el registrado más recientemente.
+
+- **Roles:** SUPERVISOR.
+- **200 OK:**
+```json
+[
+  {
+    "personalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "codigoVendedor": "VEN-001",
+    "perfilTienda": "VENDEDOR",
+    "registradoEn": "2026-12-12T09:30:00Z",
+    "propio": false
+  }
+]
+```
+
+**`PUT /api/v1/retail/personal/{personalId}/perfil`** — cambia el perfil de esa persona.
+
+- **Roles:** SUPERVISOR.
+- **Request:** `{ "perfilTienda": "SUPERVISOR" }` (`VENDEDOR` o `SUPERVISOR`).
+- **200 OK:** la persona, con la forma de la lista.
+- **Errores:** `400` perfil inválido; `403 ROL_NO_PERMITIDO`; `404 PERSONAL_NO_ENCONTRADO` (inexistente, de baja o de otra tienda); `409 PERFIL_PROPIO`.
 
 #### `GET /api/v1/retail/health`
 Heartbeat de la contingencia (F10). **Sin autenticación.**
@@ -515,6 +541,7 @@ Vista previa de totales y promociones. **No crea nada.** El total oficial lo con
 }
 ```
 - **Fórmula (RF-12):** `totalPagar = subtotalBruto − descuentoTotal`; `baseImponible = round(totalPagar / 1.18, 2)`; `montoIgv = totalPagar − baseImponible`.
+- **Precio por unidad exacto:** `precioFinal / cantidad` siempre tiene dos decimales. Si el descuento no divide exacto, Retail redondea el precio unitario hacia abajo y `descuentoTotal` incluye esa diferencia (2 × 79.90 con 15 % → `precioFinal` 135.82).
 - Un cupón inválido **no bloquea**: se informa en `advertencias` (`CUPON_INVALIDO`) y no se aplica.
 - **Cuarentena (F12, RF-33):** si algún SKU tiene una incidencia activa (`PENDIENTE_REPORTE` o `EN_CUARENTENA`) en la tienda del perfil, responde `422 SKU_EN_CUARENTENA` con el detalle *"PRODUCTO BLOQUEADO POR CUARENTENA"* y los SKU bloqueados. Es el respaldo del bloqueo que la SPA ya aplica con `enCuarentena` (§5.2).
 - **Errores:** `400` (carrito vacío o `cantidad ≤ 0`); `404 SKU_NO_ENCONTRADO`; `422 SKU_EN_CUARENTENA`.
