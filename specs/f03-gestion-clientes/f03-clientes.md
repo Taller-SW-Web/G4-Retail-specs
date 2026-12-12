@@ -59,6 +59,7 @@ Permitir al personal de mostrador buscar a un cliente en 1 segundo ingresando su
   - [x] Búsqueda con DNI no existente responde 404 Not Found y abre la opción de alta rápida.
   - [ ] Presionar la tecla `Enter` dentro del campo de documento ejecuta la búsqueda directamente.
   - [ ] Permite cambiar o desvincular al cliente con un clic si se ingresó un documento equivocado.
+  - [x] El cliente asociado conserva el documento que digitó el vendedor, aunque Seguridad (G7) lo devuelva enmascarado (`*****234`): ese documento completo viaja en el comprobante y en el pedido a Ventas (G5).
 
 ---
 

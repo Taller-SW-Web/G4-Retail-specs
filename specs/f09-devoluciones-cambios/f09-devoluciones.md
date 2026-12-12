@@ -42,6 +42,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 
 - **Crédito del cambio.** El valor de la prenda devuelta es lo que el cliente pagó por esas unidades según `RET_VENTA`. Si el descuento de la compra no puede atribuirse a las unidades (X-P0-13), el cambio se rechaza con `MONTO_NO_DETERMINABLE`.
 - **Prendas nuevas.** Retail calcula su total con el precio vigente, igual que el carrito de F4 y sin cupones. Las prendas nuevas deben estar disponibles en el catálogo (F2) y no estar en cuarentena (F12).
+- **Diferencia en pantalla.** El POS obtiene el total de las prendas nuevas de `POST /carritos/calcular` (contrato §5.4), con las promociones vigentes. Así la diferencia que ve el vendedor es la que se cobra. Sin esa respuesta no deja confirmar el cambio y ofrece reintentar.
 - **Mismo modelo.** Si la prenda nueva es el mismo producto que la devuelta (mismo `productoId`, otra talla o color) y en la misma cantidad, el cambio es de mismo valor sin comparar precios, aunque el precio vigente haya cambiado desde la compra.
 - **Mismo valor.** En cualquier otro caso, si el total nuevo es igual al crédito, el cambio también es de mismo valor. Se registra sin cobro, sin boleta nueva y sin pedido nuevo en Ventas. El POS imprime una constancia de cambio con correlativo `CAMB-YYYY-XXXXXX` que referencia la boleta original.
 - **Mayor valor.** Si el total nuevo supera al crédito, el cliente paga la diferencia en efectivo, con tarjeta o de forma mixta, con las reglas de cobro de F5. Retail emite una boleta por las prendas nuevas con su total completo. El crédito y la diferencia figuran como medios de pago. Ventas registra un pedido nuevo con la misma `Idempotency-Key` del cambio. El crédito viaja con el `metodoPago` configurable `retail.ventas.metodo-pago-credito` (provisional `CREDITO_CAMBIO`) hasta que G5 publique el definitivo.
@@ -55,6 +56,7 @@ Fuera del alcance: el cambio por una prenda de menor valor, la devolución de di
 
 - [x] Un cambio de talla del mismo modelo se registra sin cobro, sin boleta y sin pedido nuevo aunque el precio vigente sea distinto, y la constancia `CAMB-…` referencia la boleta original.
 - [x] Un cambio de mayor valor cobra exactamente la diferencia, emite una boleta por el total nuevo y crea el pedido en Ventas con la misma clave.
+- [x] Con una promoción vigente, el POS muestra y cobra la diferencia con el descuento aplicado.
 - [x] Un cambio de menor valor se rechaza con `CAMBIO_MENOR_VALOR` y no registra nada.
 - [ ] El arqueo del turno suma solo la diferencia cobrada.
 - [ ] El cambio registra el reintegro de la prenda devuelta y el consumo de las nuevas en el puerto de inventario. Si el puerto falla, el cambio se confirma igual y los movimientos quedan `PENDIENTE`.

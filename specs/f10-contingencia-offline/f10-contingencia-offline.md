@@ -47,7 +47,7 @@ Dotar a la terminal POS de una arquitectura de alta disponibilidad y resiliencia
   1. Expone `GET /api/v1/retail/health` para sondeo de heartbeat ligero (responde 200 OK con timestamp).
 * **Frontend:**
   1. Monitorea eventos nativos `online` y `offline` y ejecuta ping a `/health` cada 15 segundos.
-  2. Si falla 2 veces consecutivas o supera timeout (3000 ms):
+  2. Si el ping falla 2 veces consecutivas (un ping sin respuesta en 6000 ms cuenta como fallo; uno solo no basta, para que una red lenta no active la contingencia) o el navegador pierde la red:
      - Conmuta el estado compartido por contexto React a `OFFLINE`.
      - Despliega banner superior ámbar: *"MODO CONTINGENCIA ACTIVO — Sin conexión a internet. Caja operando en efectivo con catálogo local"*.
      - Deshabilita el medio de pago "Tarjeta POS" manteniendo únicamente "Efectivo".
@@ -108,6 +108,7 @@ Se mantiene el contrato central §5.10, incluido su lote de hasta 50 ventas. La 
 
 - **CA-10-01:** un evento offline restringe inmediatamente el POS a efectivo. Al reconectar se verifica el heartbeat antes de sincronizar. Un solo proveedor de contexto comparte conectividad, cola y progreso, sin añadir stores globales.
 - **CA-10-02:** IndexedDB confirma en una transacción la venta PENDIENTE, UUID, correlativo, hash y reserva de unidades locales antes de mostrar éxito o vaciar el carrito. Una cuota agotada o error de escritura conserva el carrito y muestra error. Reabrir la base conserva los datos. No se guardan tokens en las ventas.
+- **Precio de la línea sin conexión:** si Retail ya había calculado el carrito al caer la red, cada línea lleva el precio por unidad con promoción, de modo que las líneas suman el total cobrado. Sin ese cálculo se vende al precio de lista. La franja indica qué se puede vender: efectivo, sin cliente asociado y menos de S/ 700.
 - **CA-10-03:** se usa el último catálogo local disponible; se conservan sus códigos y precios. La reserva local evita revender unidades al recargar y al abrir otra pestaña. Un turno ya abierto se conserva para continuar durante el corte; no se abre una caja nueva sin conexión.
 - **CA-10-04:** el ticket muestra CONT, fecha original, vuelto, leyenda de contingencia y los primeros ocho caracteres del hash. No anuncia pedido central ni comprobante fiscal confirmado antes de la conciliación.
 - **CA-10-05:** el envío es FIFO, con un solo proceso por proveedor y grupos por terminal y turno. Se conserva ventaLocalUuid en todos los reintentos. RESINCRONIZADO y DUPLICADO quedan finalizados; los errores por venta permanecen visibles y pueden reintentarse. Una respuesta incompleta nunca elimina ventas.

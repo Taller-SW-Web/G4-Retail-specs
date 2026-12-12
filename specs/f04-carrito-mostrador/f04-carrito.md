@@ -77,7 +77,8 @@ Gestionar de forma reactiva la orden en mostrador mediante un panel lateral perm
 * **Backend:**
   1. Valida la lista de ítems contra el motor de ofertas y el cupón ingresado.
   2. Retorna el monto total de descuento calculado y el desglose de qué beneficio aplica a cada SKU.
-  3. Si el cupón es inválido o vencido, devuelve advertencia descriptiva sin bloquear la compra.
+  3. Si el descuento deja un precio por unidad con fracción de céntimo, redondea ese precio hacia abajo, a favor del cliente, y ajusta el descuento y el total. Así la boleta y el pedido de Ventas llevan un precio unitario exacto.
+  4. Si el cupón es inválido o vencido, devuelve advertencia descriptiva sin bloquear la compra.
 * **Frontend:**
   1. Bloque *"Promociones y Cupones"* en el carrito con campo de texto en mayúsculas y botón *"Aplicar"*.
   2. Al validar un cupón vigente:
@@ -87,7 +88,9 @@ Gestionar de forma reactiva la orden en mostrador mediante un panel lateral perm
   4. Resumen financiero muestra línea en verde: *"Descuento Total: - S/ XX.XX"*.
 * **Criterios de Aceptación (RF-11):**
   - [x] Productos en promoción automática aplican el descuento sin requerir cupón.
+  - [x] La promoción automática se muestra con el título de su campaña, nunca con su código interno. Si la campaña no está en la lista vigente, se lee «Promoción vigente».
   - [x] Ingreso de cupón válido descuenta el porcentaje/monto correspondiente de los productos aplicables.
+  - [x] Dos unidades de S/ 79.90 con 15 % se venden a S/ 67.91 cada una; el total es S/ 135.82.
   - [x] Cupón falso o vencido muestra alerta de error y mantiene los precios normales.
   - [x] Remover el cupón restablece los precios inmediatamente.
 
