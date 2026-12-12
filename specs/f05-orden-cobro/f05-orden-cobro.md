@@ -57,11 +57,13 @@ Permitir al cajero registrar el pago de la orden en mostrador calculando automá
   4. Recuadro de Vuelto reactivo en verde (*"Vuelto a entregar: S/ XX.XX"*). Si falta dinero, alerta en rojo *"Faltan S/ XX.XX"* y botón bloqueado.
   5. Sección Tarjeta con campo obligatorio *"N° de Referencia / Voucher"*.
   6. Botón *"Confirmar Pago"* habilitado solo cuando el método está 100% validado.
+  7. **Pago rechazado (simulación para demostración):** con *Tarjeta*, si la referencia del voucher es exactamente `0123456789` o `ABCDEFGHIJK` (sin distinguir mayúsculas), el pago se rechaza en el mostrador con el aviso en rojo *"Pago rechazado por fondos insuficientes"*: no se llama al backend ni se registra la venta, y el vendedor puede corregir la referencia o cambiar de medio. Cualquier otra referencia sigue el flujo normal.
 * **Criterios de Aceptación (RF-13):**
   - [x] Cobro en efectivo calcula y muestra el vuelto exacto en tiempo real.
   - [x] Monto recibido menor al total mantiene el botón bloqueado e indica la diferencia faltante.
   - [x] Pago con tarjeta exige el ingreso del número de referencia del voucher.
   - [x] Alternar entre efectivo y tarjeta limpia o recalcula los campos correspondientes.
+  - [x] Con tarjeta y referencia `0123456789` o `ABCDEFGHIJK`, el cobro muestra *"Pago rechazado por fondos insuficientes"* y no registra la venta.
 
 ---
 
