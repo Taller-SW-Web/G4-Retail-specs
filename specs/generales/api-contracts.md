@@ -1,4 +1,4 @@
-# Contrato de API — Módulo Retail (G4) · v0.6.0
+# Contrato de API — Módulo Retail (G4) · v0.6.1
 
 | Campo | Valor |
 |---|---|
@@ -613,7 +613,7 @@ Cierra la venta en mostrador: registra el pedido y el pago en Ventas y devuelve 
   1. Valida el turno y recalcula los totales.
   2. Crea el pedido `IN_STORE` en Ventas, con la **misma** `Idempotency-Key`.
   3. El DTO de G5 usa `canal: RETAIL` y responde con el pedido confirmado. El flujo de reserva de G5 omite este canal en la implementación publicada. La coordinación del descuento de stock queda pendiente y fuera de este cambio de F5/F9.
-  4. El pedido presencial se registra con el pago incluido (§4.3).
+  4. El pedido presencial se registra con el pago incluido (§4.3). Cada ítem lleva el `productoId` real de Productos (G6), que Marketplace usa en la recompra; también en F9 y F10. Si G6 no responde, se envía `PROD-` + SKU para no impedir el cobro.
   5. Retail asigna el correlativo durable de ocho dígitos por serie y emite el comprobante de mostrador.
   6. Antes de devolver una venta confirmada, Retail guarda el vínculo entre turno, boleta y pedido central, junto con sus líneas, cantidades e importes pagados, en `RET_VENTA` y su detalle. El registro sirve al arqueo (F8) y a la consulta por boleta (F9).
 
@@ -1202,6 +1202,10 @@ Estados: **PROPUESTO** (redactado, falta aprobación) · **APROBADO** (se puede 
 ---
 
 ## 11. Cambios respecto de v0.4
+
+**v0.6.1 (12/12, recompra en Marketplace):**
+
+- **F5, F9 y F10 (§5.5, §5.9, §5.10):** los ítems del pedido enviado a Ventas llevan el `productoId` de G6 en vez de `PROD-` + SKU. Marketplace descartaba ese valor y no podía pagar la recompra de una prenda comprada en tienda. Los pedidos anteriores conservan el valor antiguo.
 
 **v0.6.0 (10/12, Hito 6):**
 
