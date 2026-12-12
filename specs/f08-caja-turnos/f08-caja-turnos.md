@@ -53,10 +53,12 @@ Gestionar el ciclo de vida completo del turno de caja (`ABIERTO`, `CERRADO`, `OB
   1. Al iniciar sesión, si la terminal no tiene turno activo, despliega modal bloqueante no descartable `ShiftOpenModal`.
   2. Input de Fondo Fijo Inicial con teclado virtual o sugerencias.
   3. Botón *"Confirmar Apertura"*: envía datos, cierra el modal y desbloquea el POS mostrando banner *"Turno Abierto — Caja 01 | [Nombre]"*.
+  4. La caja es una sola para la tienda: el POS consulta el turno cada 30 s y al volver a la pestaña, y refleja si otro vendedor lo abre o lo cierra. Con un cobro o un cambio en curso no toca el turno de la pantalla. Si la consulta falla, conserva lo último que sabía.
 * **Criterios de Aceptación (RF-20):**
   - [ ] Terminal sin turno abierto bloquea el POS exigiendo el modal de apertura.
   - [x] Apertura con monto S/ 150.00 persiste el registro en estado `ABIERTO`.
   - [x] Intentar abrir en terminal ya abierta responde 409 Conflict y notifica al usuario.
+  - [x] Si otro vendedor de la tienda ya abrió la caja, el POS entra con ese turno en vez de quedar bloqueado.
   - [x] Monto negativo en el fondo inicial es bloqueado en frontend y rechazado en backend.
 
 ---
