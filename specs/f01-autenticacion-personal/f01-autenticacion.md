@@ -29,7 +29,8 @@ Permitir al usuario ingresar su correo corporativo institucional y contraseña, 
   * Cierre voluntario de sesión (*Logout*) y expiración automática ante inactividad o fin de turno.
 * **Excluido:**
   * Almacenamiento y validación local de contraseñas o hashes (delegado 100% al módulo de Seguridad G7).
-  * Registro de nuevos usuarios o recuperación de claves (administrados centralmente por G7).
+  * Registro de nuevos usuarios (administrado centralmente por G7).
+  * Lógica propia de recuperación de claves: Retail solo enlaza la pantalla de recuperación de G7 (RF-01, frontend 7) y no recibe ni procesa tokens de recuperación.
   * Políticas complejas de Refresh Tokens externos (al expirar el turno se solicita reingreso de contraseña).
 
 ---
@@ -60,12 +61,14 @@ Permitir al usuario ingresar su correo corporativo institucional y contraseña, 
   4. Guarda el perfil operativo y el token en el store de sesión (`authStore` / `sessionStorage`).
   5. Ante credenciales erróneas en G7 (401), muestra alerta: *"Credenciales incorrectas. Verifique su correo y contraseña"*.
   6. Ante usuario no asignado en Retail (403), muestra alerta: *"Usuario no registrado o inactivo en esta tienda"*.
+  7. Muestra el enlace *"¿Olvidaste tu contraseña?"*, que abre en otra pestaña la pantalla de recuperación de Seguridad (G7), `{SPA de G7}/recuperar-contrasena?canal=RETAIL`, igual que Marketplace (G1) con `canal=MARKETPLACE`. G7 pide el correo, envía el enlace de un solo uso (30 min) y recibe la contraseña nueva; Retail no llama a `/password/*` ni guarda nada. La URL base se configura con `VITE_G7_RECOVERY_URL` y solo se acepta `https` con la ruta exacta `/recuperar-contrasena`; el canal lo fija Retail, nunca la URL del navegador. En el modo simulado no se muestra, porque las cuentas semilla no existen en G7.
 * **Criterios de Aceptación (RF-01):**
   - [x] Credenciales válidas en G7 retornan token JWT que permite consultar `GET /api/v1/retail/perfil` exitosamente con 200 OK.
   - [x] Credenciales erróneas en G7 retornan 401 Unauthorized con código `CREDENCIALES_INVALIDAS`.
   - [x] Petición a `GET /api/v1/retail/perfil` sin Bearer token retorna 401 Unauthorized.
   - [x] Usuario sin registro activo en `RET_PERSONAL_TIENDA` retorna 403 Forbidden con código `FORBIDDEN_USUARIO_SIN_TIENDA`.
   - [ ] El botón de ingreso muestra spinner y bloquea múltiples clics accidentales.
+  - [ ] Con Seguridad real, el login muestra *"¿Olvidaste tu contraseña?"* y abre en otra pestaña la recuperación de G7 con `canal=RETAIL`; con una URL configurada inválida o en el modo simulado, el enlace no aparece.
 
 ---
 
