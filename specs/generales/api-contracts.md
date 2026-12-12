@@ -245,6 +245,7 @@ Entrega al menos una vez: Retail deduplica por el id del evento (`ret_evento_rec
 | Claves públicas | `GET /api/v1/auth/.well-known/jwks.json` | `ms-retail` | ✅ |
 | Token de servicio | `POST /api/v1/auth/token` (`application/x-www-form-urlencoded`) | `ms-retail` | ✅ |
 | Login del personal **con MFA** | `POST /api/v1/auth/login` → si responde `mfaRequerido`, continuar con `challengeToken` (G4-P1-02) | **SPA** | 🟡 ruta de continuación MFA pendiente |
+| Recuperación de contraseña del personal | Navegación (no es una llamada a la API) a la SPA de G7: `https://g7-seguridad-spa.onrender.com/recuperar-contrasena?canal=RETAIL`. G7 llama a `POST /api/v1/password/recuperar` con `canalOrigen: RETAIL` y luego a `/password/restablecer` | **SPA** (enlace) | ✅ código de G7 (`CanalOrigenRecuperacion.RETAIL`) |
 | Introspección (autorización de supervisor) | `POST /api/v1/auth/introspeccion` (scope `tokens:introspeccion`) | `ms-retail` | 🟡 grant pendiente |
 | Búsqueda de cliente por documento | `POST /api/v1/usuarios/busqueda-documento` (G4-P1-01, A7) | `ms-retail` con el **token del vendedor** | ✅ OpenAPI de G7 |
 | Alta rápida de cliente (registro asistido) | `POST /api/v1/usuarios/clientes` (G4-P1-01, A6) | `ms-retail` con el **token del vendedor** | ✅ OpenAPI de G7 |
